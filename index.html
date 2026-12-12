@@ -1457,6 +1457,29 @@
           f: game5,
         },
       ];
+      // Рекорды на главной: ключи, под которыми их хранит каждая игра.
+      function homeRecords() {
+        const raw = (k) => {
+          try {
+            return localStorage.getItem(k);
+          } catch (e) {
+            return null;
+          }
+        };
+        const R = {
+          "#/1": () => +ls.get("g1best", 0) || 0,
+          "#/4": () => (ls.get("g4best", null) ? ls.get("g4best").toFixed(1) + " с" : 0),
+          "#/5": () => (ls.get("g5stars", 0) ? "★".repeat(ls.get("g5stars")) : 0),
+          "mir3d.html": () => Games.best("mir3d"),
+          "kubiki.html": () => +raw("kubiki-best") || 0,
+          "kvaka.html": () => +raw("kvaka-best") || 0,
+        };
+        for (const [href, f] of Object.entries(R)) {
+          const v = f(),
+            tag = app.querySelector('a[href="' + href + '"] .tag');
+          if (v && tag) tag.insertAdjacentHTML("beforeend", '<br><b style="color:var(--accent,#ff5a24)">Рекорд: ' + v + "</b>");
+        }
+      }
       const app = document.getElementById("app");
       let stopFn = null;
       function route() {
@@ -1485,6 +1508,7 @@
                 "</span></a></li>",
             ).join("") +
             '<li><a class="row" href="mir3d.html"><span class="n">6</span><h2>Остров дронов</h2><p>3D-мир от первого лица: ходите, бегайте, прыгайте и стреляйте по дронам, которые летят на вас.</p><span class="tag">мышь и клавиши, есть касания</span></a></li><li><a class="row" href="kubiki.html"><span class="n">7</span><h2>Пит в стране кубиков</h2><p>3D-платформер из игрушечных кубиков: бегайте, прыгайте на врагов, бейте блоки и добегите до флага.</p><span class="tag">клавиши, есть касания</span></a></li><li><a class="row" href="kvaka.html"><span class="n">8</span><h2>Квака и жемчуг</h2><p>Лягушка плюётся цветными жемчужинами: собирайте по три одинаковых, пока цепочка не доползла до воронки.</p><span class="tag">мышь или палец</span></a></li><li><a class="row" href="futbol.html"><span class="n">9</span><h2>Дворовая лига 11 на 11</h2><p>3D-футбол: бегайте, пасуйте, бейте и прыгайте на подбор против команды с искусственным интеллектом. Два тайма, вратари, аут и угловые.</p><span class="tag">клавиши, есть касания</span></a></li></ol><p class="foot">Рекорды и ваши пиксели хранятся только в этом браузере.</p></div>';
+          homeRecords();
           return;
         }
         document.title = g.t + " | Чудные игры";

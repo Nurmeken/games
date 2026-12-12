@@ -131,6 +131,49 @@
     return b;
   };
 
+  Games.toggleFullscreen = () => {
+    const el = document.documentElement;
+    if (!el.requestFullscreen) return;
+    (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen()).catch(() => {});
+  };
+
+  /** Добавляет в ряд кнопок меню игры «Звук» и «Во весь экран» (если API есть). */
+  Games.overlayExtras = (row, { mute = true } = {}) => {
+    if (!row) return;
+    if (mute) row.appendChild(Games.muteButton());
+    if (document.documentElement.requestFullscreen) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn alt";
+      const sync = () => (b.textContent = document.fullscreenElement ? "Обычный экран" : "Во весь экран");
+      b.onclick = Games.toggleFullscreen;
+      document.addEventListener("fullscreenchange", sync);
+      sync();
+      row.appendChild(b);
+    }
+  };
+
+  /** Для игр, которые в портрете на телефоне неиграбельны: просьба повернуть экран. */
+  Games.requireLandscape = () => {
+    const st = document.createElement("style");
+    st.textContent =
+      ".games-rotate{display:none}" +
+      "@media (pointer:coarse) and (orientation:portrait){.games-rotate{position:fixed;inset:0;z-index:100;display:grid;" +
+      "place-items:center;align-content:center;gap:18px;background:#14201a;color:#f6f8f4;text-align:center;padding:24px;" +
+      "font:600 18px/1.4 Onest,system-ui,sans-serif}.games-rotate svg{animation:games-rot 2.4s cubic-bezier(.2,.7,.2,1) infinite}}" +
+      "@keyframes games-rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}" +
+      "@media (prefers-reduced-motion:reduce){.games-rotate svg{animation:none}}";
+    document.head.appendChild(st);
+    const d = document.createElement("div");
+    d.className = "games-rotate";
+    d.innerHTML =
+      '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ff5a24" stroke-width="1.8" stroke-linecap="round">' +
+      '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>' +
+      "<div>Поверните телефон горизонтально — игра рассчитана на широкий экран.</div>";
+    const add = () => document.body.appendChild(d);
+    document.body ? add() : document.addEventListener("DOMContentLoaded", add);
+  };
+
   const fireHide = () => hideFns.forEach((f) => {
     try {
       f();

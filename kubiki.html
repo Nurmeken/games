@@ -105,6 +105,8 @@
         background: rgba(207, 233, 242, 0.55);
       }
       .card {
+        max-height: calc(100dvh - 28px);
+        overflow: auto;
         background: var(--panel);
         border: 4px solid var(--ink);
         border-radius: 20px;
@@ -871,7 +873,7 @@
         step = 0,
         musTimer;
       function tone(f, t, { type = "square", vol = 0.05, slide = 0, delay = 0 } = {}) {
-        if (!AC) return;
+        if (!AC || Games.muted) return;
         try {
           const o = AC.createOscillator(),
             g = AC.createGain(),
@@ -924,6 +926,14 @@
         musicOn = !musicOn;
         $("mute").textContent = "Музыка: " + (musicOn ? "да" : "нет");
       };
+      Games.requireLandscape();
+      // На телефоне правый нижний угол занят кнопками прыжка — музыка и звук переезжают в меню.
+      if (touchMode) {
+        const m = $("mute");
+        m.classList.remove("mute");
+        $("go").parentElement.appendChild(m);
+      }
+      Games.overlayExtras($("go").parentElement);
 
       /* ---------- физика ---------- */
       function moveBody(b, dt) {

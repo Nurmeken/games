@@ -39,19 +39,98 @@
       dispatchEvent(new CustomEvent("games:mute", { detail: { muted: Games.muted } }));
     },
 
-    /** fn вызывается, когда вкладка скрыта или окно потеряло фокус (для автопаузы). */
+    /** fn вызывается, когда вкладка скрыта или окно потеряло фокус (для автопаузы). Возвращает отписку. */
     onHide(fn) {
       hideFns.push(fn);
+      return () => {
+        const i = hideFns.indexOf(fn);
+        if (i >= 0) hideFns.splice(i, 1);
+      };
     },
 
     vibrate(ms) {
-      if (!Games.muted && navigator.vibrate) {
+      const act = navigator.userActivation;
+      if (!Games.muted && navigator.vibrate && (!act || act.hasBeenActive)) {
         try {
           navigator.vibrate(ms);
         } catch (e) {}
       }
     },
   };
+
+  /* ---------- Звук: короткие синтезированные эффекты, без файлов ---------- */
+  let ac = null;
+  function ctx() {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ac = new AC();
+    }
+    if (ac.state === "suspended") ac.resume();
+    return ac;
+  }
+  // f1 -> f2 за dur секунд; type — форма волны; at — задержка
+  function tone(f1, f2, dur, type = "sine", vol = 0.08, at = 0) {
+    const c = ctx();
+    if (!c) return;
+    const t = c.currentTime + at,
+      o = c.createOscillator(),
+      g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+  const SFX = {
+    pop: (n = 0) => tone(520 * 2 ** (n / 12), 880 * 2 ** (n / 12), 0.09, "triangle", 0.09),
+    bad: () => {
+      tone(220, 110, 0.18, "square", 0.05);
+      tone(233, 116, 0.18, "square", 0.04);
+    },
+    jump: () => tone(300, 620, 0.1, "triangle", 0.06),
+    land: () => tone(140, 70, 0.06, "sine", 0.08),
+    step: () => tone(900, 700, 0.03, "sine", 0.03),
+    hit: () => tone(180, 60, 0.12, "sawtooth", 0.05),
+    portal: () => {
+      tone(400, 1200, 0.18, "sine", 0.06);
+      tone(600, 1800, 0.18, "sine", 0.03, 0.05);
+    },
+    win: () => [0, 4, 7, 12].forEach((s, i) => tone(523 * 2 ** (s / 12), 523 * 2 ** (s / 12), 0.16, "triangle", 0.08, i * 0.09)),
+    lose: () => [7, 4, 0, -5].forEach((s, i) => tone(392 * 2 ** (s / 12), 380 * 2 ** (s / 12), 0.2, "triangle", 0.07, i * 0.12)),
+  };
+  /** Games.sfx("pop", 3) — играет эффект, если звук не выключен. */
+  Games.sfx = (name, arg) => {
+    if (Games.muted || !SFX[name]) return;
+    try {
+      SFX[name](arg);
+    } catch (e) {}
+  };
+
+  /** Кнопка «звук вкл/выкл» для вставки в интерфейс игры. */
+  Games.muteButton = (cls = "btn alt") => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    const sync = () => {
+      if (b.dataset.on && !b.isConnected) return removeEventListener("games:mute", sync);
+      b.dataset.on = "1";
+      b.textContent = Games.muted ? "Звук: выкл" : "Звук: вкл";
+      b.setAttribute("aria-pressed", String(!Games.muted));
+    };
+    b.onclick = () => {
+      Games.setMuted(!Games.muted);
+      if (!Games.muted) Games.sfx("pop");
+    };
+    addEventListener("games:mute", sync);
+    sync();
+    return b;
+  };
+
   const fireHide = () => hideFns.forEach((f) => {
     try {
       f();

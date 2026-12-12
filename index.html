@@ -15,6 +15,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14201a" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <script src="shared/core.js"></script>
     <meta name="robots" content="noindex" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -341,50 +342,16 @@
         const COLS = 9,
           ROWS = 16,
           CS = 32,
-          COLORS = ["#ff5a24", "#f2b705", "#1f9d6b", "#2f6fed", "#e8478b", "#0f9fb5"];
+          COLORS = ["#ff5a24", "#f2b705", "#1f9d6b", "#2f6fed", "#e8478b", "#0f9fb5"],
+          COMBO_MS = 1600;
         const SH = [
-          [
-            [0, 0],
-            [1, 0],
-            [2, 0],
-            [3, 0],
-          ],
-          [
-            [0, 0],
-            [1, 0],
-            [0, 1],
-            [1, 1],
-          ],
-          [
-            [0, 0],
-            [1, 0],
-            [2, 0],
-            [1, 1],
-          ],
-          [
-            [0, 0],
-            [0, 1],
-            [0, 2],
-            [1, 2],
-          ],
-          [
-            [1, 0],
-            [1, 1],
-            [1, 2],
-            [0, 2],
-          ],
-          [
-            [1, 0],
-            [2, 0],
-            [0, 1],
-            [1, 1],
-          ],
-          [
-            [0, 0],
-            [1, 0],
-            [1, 1],
-            [2, 1],
-          ],
+          [[0, 0], [1, 0], [2, 0], [3, 0]],
+          [[0, 0], [1, 0], [0, 1], [1, 1]],
+          [[0, 0], [1, 0], [2, 0], [1, 1]],
+          [[0, 0], [0, 1], [0, 2], [1, 2]],
+          [[1, 0], [1, 1], [1, 2], [0, 2]],
+          [[1, 0], [2, 0], [0, 1], [1, 1]],
+          [[0, 0], [1, 0], [1, 1], [2, 1]],
         ];
         root.innerHTML =
           '<canvas class="cv" width="' +
@@ -393,7 +360,7 @@
           ROWS * CS +
           '" style="max-width:' +
           COLS * CS +
-          'px" aria-label="Башня из фигур"></canvas><div class="hud"><span>Счёт: <b id="s">0</b></span><span>Рекорд: <b id="b">0</b></span><button class="btn alt" id="re">Заново</button></div><p class="msg" id="m" role="status"></p>';
+          'px;cursor:pointer" aria-label="Башня из фигур"></canvas><div class="hud"><span>Счёт: <b id="s">0</b></span><span>Рекорд: <b id="b">0</b></span><button class="btn alt" id="re">Заново</button></div><p class="msg" id="m" role="status"></p>';
         const cv = $(root, "canvas"),
           cx = cv.getContext("2d");
         cv.style.background = "#d5ddd2";
@@ -402,11 +369,17 @@
           nid,
           score,
           over,
+          paused = false,
           interval,
           spawnT,
           shake = 0,
           raf,
           last = 0,
+          combo = 0,
+          lastPick = -1e9,
+          now = 0,
+          hover = null,
+          fx = [], // исчезающие фигуры и частицы
           best = ls.get("g1best", 0);
         const say = (t) => ($(root, "#m").textContent = t);
         const upd = () => {
@@ -426,7 +399,9 @@
           p.cells.every(([r, c]) => r + 1 < ROWS && (grid[r + 1][c] === 0 || grid[r + 1][c] === p.id));
         const free = (p) =>
           p.cells.every(([r, c]) => r === 0 || grid[r - 1][c] === 0 || grid[r - 1][c] === p.id);
+        // Падение считается мгновенно, а рисуется плавно: off — визуальный сдвиг в пикселях.
         function settle() {
+          const before = new Map(pieces.map((p) => [p, p.cells[0][0]]));
           let moved = true;
           while (moved) {
             moved = false;
@@ -438,6 +413,10 @@
                 moved = true;
               }
             }
+          }
+          for (const p of pieces) {
+            const d = p.cells[0][0] - before.get(p);
+            if (d > 0) p.off = (p.off || 0) - d * CS;
           }
         }
         function spawn() {
@@ -451,39 +430,68 @@
           for (const c0 of cols) {
             const cells = sh.map(([x, y]) => [y, x + c0]);
             if (cells.every(([r, c]) => grid[r][c] === 0)) {
-              pieces.push({ id: nid++, color: COLORS[rnd(COLORS.length)], cells });
+              pieces.push({ id: nid++, color: COLORS[rnd(COLORS.length)], cells, off: 0 });
               rebuild();
               settle();
               return true;
             }
           }
           over = true;
-          say("Башня упёрлась в потолок. Счёт: " + score + ".");
+          Games.sfx("lose");
+          Games.vibrate(200);
+          say("Башня упёрлась в потолок. Счёт: " + score + (score >= best && score > 0 ? ". Новый рекорд!" : "."));
           return false;
         }
         function reset() {
           pieces = [];
+          fx = [];
           nid = 1;
           score = 0;
+          combo = 0;
           over = false;
+          paused = false;
           interval = 3600;
           spawnT = 0;
           rebuild();
           for (let i = 0; i < 5; i++) spawn();
-          say("Вытаскивайте фигуры с тёмной рамкой: на них ничего не лежит.");
+          pieces.forEach((p) => (p.off = 0));
+          say("Вытаскивайте фигуры с тёмной рамкой: на них ничего не лежит. Быстрые снятия подряд дают комбо.");
           upd();
+        }
+        const topRow = () => {
+          for (let r = 0; r < ROWS; r++) if (grid[r].some((v) => v)) return r;
+          return ROWS;
+        };
+        function cell(x, y, w, color, alpha = 1) {
+          cx.globalAlpha = alpha;
+          cx.fillStyle = color;
+          cx.beginPath();
+          cx.roundRect(x + 1, y + 1, w - 2, w - 2, 6);
+          cx.fill();
+          cx.globalAlpha = 1;
         }
         function draw() {
           cx.save();
           cx.clearRect(0, 0, cv.width, cv.height);
           if (shake > 0) cx.translate((Math.random() - 0.5) * 8, 0);
+          // опасная зона у потолка
+          const tr = topRow();
+          if (tr <= 3 && !over) {
+            const a = 0.15 + 0.15 * Math.sin(now / 120);
+            cx.fillStyle = "rgba(255,90,36," + a + ")";
+            cx.fillRect(0, 0, cv.width, 3 * CS);
+          }
           for (const p of pieces) {
-            const f = free(p);
+            const f = free(p),
+              hov = hover === p.id && !over;
             for (const [r, c] of p.cells) {
-              cx.fillStyle = p.color;
-              cx.beginPath();
-              cx.roundRect(c * CS + 1, r * CS + 1, CS - 2, CS - 2, 6);
-              cx.fill();
+              const x = c * CS,
+                y = r * CS + p.off;
+              cell(x, y, CS, p.color);
+              if (hov) {
+                cx.fillStyle = f ? "rgba(255,255,255,.35)" : "rgba(20,32,26,.25)";
+                cx.fill();
+              }
               if (f) {
                 cx.strokeStyle = "#14201a";
                 cx.lineWidth = 3;
@@ -491,61 +499,134 @@
               }
             }
           }
+          // исчезающие фигуры (растут и тают) и частицы
+          for (const e of fx) {
+            const k = e.t / e.life;
+            if (e.cells) {
+              const s = 1 + 0.35 * k;
+              for (const [r, c] of e.cells) {
+                const w = CS * s,
+                  x = c * CS + CS / 2 - w / 2,
+                  y = r * CS + CS / 2 - w / 2;
+                cell(x, y, w, e.color, 1 - k);
+              }
+            } else {
+              cx.globalAlpha = 1 - k;
+              cx.fillStyle = e.color;
+              cx.fillRect(e.x - 3, e.y - 3, 6, 6);
+              cx.globalAlpha = 1;
+            }
+            if (e.text) {
+              cx.globalAlpha = 1 - k;
+              cx.fillStyle = "#14201a";
+              cx.font = "800 18px Unbounded,sans-serif";
+              cx.textAlign = "center";
+              cx.fillText(e.text, e.x, e.y - 30 * k);
+              cx.globalAlpha = 1;
+            }
+          }
           cx.restore();
           cx.fillStyle = "#14201a";
           cx.fillRect(0, 0, cv.width * Math.min(1, spawnT / interval), 4);
-          if (over) {
+          if (over || paused) {
             cx.fillStyle = "rgba(20,32,26,.78)";
             cx.fillRect(0, 0, cv.width, cv.height);
             cx.fillStyle = "#fff";
             cx.font = "800 24px Unbounded,sans-serif";
             cx.textAlign = "center";
-            cx.fillText("Конец", cv.width / 2, cv.height / 2);
+            cx.fillText(over ? "Конец" : "Пауза", cv.width / 2, cv.height / 2);
+            cx.font = "500 14px Onest,sans-serif";
+            cx.fillText(over ? "«Заново» — новая башня" : "Нажмите, чтобы продолжить", cv.width / 2, cv.height / 2 + 30);
           }
         }
         function loop(t) {
           const dt = Math.min(50, t - last);
           last = t;
-          if (!over) {
+          now = t;
+          if (!over && !paused) {
             spawnT += dt;
             if (spawnT >= interval) {
               spawnT = 0;
               spawn();
             }
           }
+          for (const p of pieces) if (p.off) p.off = Math.min(0, p.off + dt * 0.9);
+          for (const e of fx) {
+            e.t += dt;
+            if (e.vx !== undefined) {
+              e.x += e.vx * dt;
+              e.y += e.vy * dt;
+              e.vy += 0.0012 * dt;
+            }
+          }
+          fx = fx.filter((e) => e.t < e.life);
           if (shake > 0) shake -= dt;
           draw();
           raf = requestAnimationFrame(loop);
         }
-        cv.addEventListener("click", (e) => {
-          if (over) return;
+        const pick = (e) => {
           const r = cv.getBoundingClientRect();
           const x = Math.floor(((e.clientX - r.left) / r.width) * COLS),
             y = Math.floor(((e.clientY - r.top) / r.height) * ROWS);
-          const id = grid[y] && grid[y][x];
+          return grid[y] && grid[y][x];
+        };
+        cv.addEventListener("pointermove", (e) => (hover = pick(e) || null));
+        cv.addEventListener("pointerleave", () => (hover = null));
+        cv.addEventListener("click", (e) => {
+          if (over) return;
+          if (paused) {
+            paused = false;
+            say("Продолжаем.");
+            return;
+          }
+          const id = pick(e);
           if (!id) return;
           const p = pieces.find((q) => q.id === id);
           if (free(p)) {
             pieces.splice(pieces.indexOf(p), 1);
             rebuild();
             settle();
-            score += 10;
+            combo = now - lastPick < COMBO_MS ? combo + 1 : 1;
+            lastPick = now;
+            const gain = 10 * combo;
+            score += gain;
             interval = Math.max(1300, interval - 70);
-            say("Чисто. Новые фигуры падают всё чаще.");
+            const cxm = (p.cells.reduce((s, c) => s + c[1], 0) / 4 + 0.5) * CS,
+              cym = (p.cells.reduce((s, c) => s + c[0], 0) / 4 + 0.5) * CS;
+            fx.push({ cells: p.cells, color: p.color, t: 0, life: 260, x: cxm, y: cym, text: "+" + gain });
+            for (let i = 0; i < 14; i++) {
+              const a = Math.random() * Math.PI * 2,
+                v = 0.08 + Math.random() * 0.18;
+              fx.push({ x: cxm, y: cym, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.12, color: p.color, t: 0, life: 520 });
+            }
+            Games.sfx("pop", Math.min(combo - 1, 12));
+            say(combo > 1 ? "Комбо ×" + combo + "! +" + gain : "Чисто. Новые фигуры падают всё чаще.");
           } else {
             shake = 250;
+            combo = 0;
+            Games.sfx("bad");
+            Games.vibrate(60);
             spawn();
-            say("Сверху что-то лежит. Штраф: башня выросла.");
+            if (!over) say("Сверху что-то лежит. Штраф: башня выросла.");
           }
           upd();
         });
         $(root, "#re").onclick = reset;
         reset();
+        const offHide = Games.onHide(() => {
+          if (!over && !paused) {
+            paused = true;
+            say("Пауза. Нажмите на поле, чтобы продолжить.");
+          }
+        });
         raf = requestAnimationFrame((t) => {
           last = t;
           loop(t);
         });
-        return () => cancelAnimationFrame(raf);
+        return () => {
+          cancelAnimationFrame(raf);
+          offHide();
+        };
       }
 
       /* ============ 2. Тишина: управление голосом комнаты ============ */
@@ -656,9 +737,11 @@
             alert = Math.max(0, alert);
             if (alert >= 1) {
               phase = "lost";
+              Games.sfx("lose");
               say("Монстр проснулся. Нажмите кнопку или пробел, чтобы попробовать снова.");
             } else if (progress >= 1) {
               phase = "won";
+              Games.sfx("win");
               progress = 1;
               say("Вы прошли мимо. Попробуйте в шумной комнате.");
             }
@@ -856,6 +939,7 @@
           const x = Math.floor(((e.clientX - r.left) / r.width) * N),
             y = Math.floor(((e.clientY - r.top) / r.height) * N);
           st.mine.push({ d: day(), x, y, c: color });
+          Games.sfx("pop", 5);
           ls.set("g3", st);
           refresh();
         });
@@ -912,7 +996,15 @@
           acc = 0,
           done = 0,
           attempt = 1,
-          msgT = 0;
+          msgT = 0,
+          coyote = 0, // кадров после схода с земли, когда прыжок ещё разрешён
+          jbuf = 0, // кадров после нажатия прыжка, пока ждём земли
+          jPrev = false,
+          paused = false;
+        const COYOTE = 7,
+          JBUF = 7;
+        const bestRun = () =>
+          runs.reduce((b, g) => (g.fin && (!b || g.f.length < b.f.length) ? g : b), null);
         const say = (t) => ($(root, "#m").textContent = t);
         const solids = ground.map(([a, b]) => ({ x: a, y: GY, w: b - a, h: 80 }));
         const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -922,6 +1014,8 @@
           frames = [];
           stun = 0;
           done = 0;
+          coyote = 0;
+          jbuf = 0;
           $(root, "#g").textContent = runs.length;
           $(root, "#b").textContent = best ? best.toFixed(1) + " с" : "нет";
         }
@@ -931,6 +1025,7 @@
             runs = runs.slice(-6);
             ls.set("g4runs", runs);
           }
+          Games.sfx(ok ? "win" : "lose");
           if (ok) {
             const t = tick / 60;
             if (!best || t < best) {
@@ -944,6 +1039,7 @@
           attempt++;
         }
         function step() {
+          if (paused) return;
           if (done) {
             if (--msgT <= 0) reset();
             return;
@@ -952,10 +1048,20 @@
           p.vx = ax * 3.4 * (stun > 0 ? 0.3 : 1);
           if (stun > 0) stun--;
           p.vy += 0.5;
-          if (keys.j && p.on) {
+          if (keys.j && !jPrev) jbuf = JBUF;
+          jPrev = keys.j;
+          coyote = p.on ? COYOTE : Math.max(0, coyote - 1);
+          if (jbuf > 0) jbuf--;
+          if (jbuf > 0 && coyote > 0) {
             p.vy = -10.5;
             p.on = false;
+            coyote = 0;
+            jbuf = 0;
+            Games.sfx("jump");
           }
+          // отпустили прыжок рано — прыжок ниже
+          if (!keys.j && p.vy < -4) p.vy = -4;
+          const wasOn = p.on;
           p.x = Math.max(0, p.x + p.vx);
           for (const s of solids)
             if (hit(p, s)) {
@@ -979,12 +1085,17 @@
               p.vy = 0;
               p.on = true;
             }
+          if (p.on && !wasOn && tick > 2) Games.sfx("land");
           frames.push(Math.round(p.x), Math.round(p.y));
           tick++;
           for (const g of runs) {
             const i = Math.min(tick, g.f.length / 2 - 1) * 2;
             if (tick > g.f.length / 2 && !g.fin) continue;
             if (hit(p, { x: g.f[i], y: g.f[i + 1], w: 22, h: 30 })) {
+              if (stun <= 0) {
+                Games.sfx("hit");
+                Games.vibrate(30);
+              }
               stun = 18;
               p.x += p.x < g.f[i] ? -3 : 3;
             }
@@ -1006,11 +1117,12 @@
           cx.fillRect(FLAG, GY - 90, 4, 90);
           cx.fillStyle = "#ff5a24";
           cx.fillRect(FLAG + 4, GY - 90, 34, 22);
+          const br = bestRun();
           for (const g of runs) {
             const i = Math.min(tick, g.f.length / 2 - 1) * 2;
             if (tick > g.f.length / 2 && !g.fin) continue;
             cx.globalAlpha = 0.55;
-            cx.fillStyle = "#2f6fed";
+            cx.fillStyle = g === br ? "#f2b705" : "#2f6fed";
             cx.beginPath();
             cx.roundRect(g.f[i], g.f[i + 1], 22, 30, 6);
             cx.fill();
@@ -1021,6 +1133,16 @@
           cx.roundRect(p.x, p.y, p.w, p.h, 6);
           cx.fill();
           cx.restore();
+          if (paused) {
+            cx.fillStyle = "rgba(20,32,26,.7)";
+            cx.fillRect(0, 0, W, H);
+            cx.fillStyle = "#fff";
+            cx.font = "800 24px Unbounded,sans-serif";
+            cx.textAlign = "center";
+            cx.fillText("Пауза", W / 2, H / 2);
+            cx.font = "500 14px Onest,sans-serif";
+            cx.fillText("Любая клавиша или касание — продолжить", W / 2, H / 2 + 28);
+          }
           $(root, "#t").textContent = (tick / 60).toFixed(1);
         }
         function loop(ts) {
@@ -1043,6 +1165,16 @@
           Space: "j",
         };
         const kd = (e) => {
+            if (paused) {
+              paused = false;
+              e.preventDefault();
+              return;
+            }
+            if (e.code === "KeyR" && !done) {
+              reset();
+              say("Рестарт без записи призрака.");
+              return;
+            }
             if (map[e.code]) {
               keys[map[e.code]] = true;
               e.preventDefault();
@@ -1053,6 +1185,11 @@
           };
         addEventListener("keydown", kd);
         addEventListener("keyup", ku);
+        cv.addEventListener("pointerdown", () => (paused = false));
+        const offHide4 = Games.onHide(() => {
+          paused = true;
+          keys.l = keys.r = keys.j = false;
+        });
         [
           ["bl", "l"],
           ["br", "r"],
@@ -1076,7 +1213,7 @@
           say("Призраков нет. Первый забег ваш.");
         };
         reset();
-        say("Стрелки или A, D и пробел. Дойдите до флага. Призрак при касании отбрасывает и замедляет.");
+        say("Стрелки или A, D и пробел (держите — прыжок выше). R — рестарт. Призрак при касании отбрасывает, золотой — ваш лучший забег.");
         raf = requestAnimationFrame((ts) => {
           last = ts;
           loop(ts);
@@ -1085,6 +1222,7 @@
           cancelAnimationFrame(raf);
           removeEventListener("keydown", kd);
           removeEventListener("keyup", ku);
+          offHide4();
         };
       }
 
@@ -1196,6 +1334,35 @@
           }
         }
         const dirs = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+        // Кратчайший путь (BFS по комнатам с порталами) — эталон для звёзд.
+        const OPT = (() => {
+          const s = find(1, "S"),
+            key = (r, x, y) => r + ":" + x + ":" + y,
+            seen = new Set([key(1, s.x, s.y)]);
+          let q = [[1, s.x, s.y, 0]];
+          while (q.length) {
+            const nq = [];
+            for (const [r, x, y, n] of q)
+              for (const [dx, dy] of Object.values(dirs)) {
+                const ch = R[r][y + dy][x + dx];
+                if (ch === "#") continue;
+                if (ch === "E") return n + 1;
+                let st = [r, x + dx, y + dy];
+                if (/[1-4]/.test(ch)) {
+                  const a = find(+ch, String(r));
+                  st = [+ch, a.x, a.y];
+                }
+                const k = key(...st);
+                if (!seen.has(k)) {
+                  seen.add(k);
+                  nq.push([...st, n + 1]);
+                }
+              }
+            q = nq;
+          }
+          return 0;
+        })();
+        const stars = (n) => (n <= OPT + 2 ? 3 : n <= Math.ceil(OPT * 1.5) ? 2 : 1);
         function move(d) {
           if (won) return;
           if (ball.room !== view) {
@@ -1211,14 +1378,22 @@
           steps++;
           if (ch === "E") {
             won = true;
-            say("Выход найден за " + steps + " шагов и " + sw + " переключений вкладок.");
+            const st = stars(steps),
+              bestSt = Math.max(st, ls.get("g5stars", 0));
+            ls.set("g5stars", bestSt);
+            Games.sfx("win");
+            say(
+              "Выход найден за " + steps + " шагов (лучший путь — " + OPT + ") и " + sw + " переключений. " +
+              "★".repeat(st) + "☆".repeat(3 - st) + (st < 3 ? " Попробуйте короче." : " Идеально."),
+            );
           } else if (/[1-4]/.test(ch)) {
+            Games.sfx("portal");
             const to = +ch,
               a = find(to, String(ball.room));
             ball = { room: to, x: a.x, y: a.y };
             say("Шарик выкатился во вкладку " + to + ". Переключитесь туда.");
             $(root, "#tab" + to).classList.add("pulse");
-          }
+          } else Games.sfx("step");
           draw();
         }
         const map = {
@@ -1235,7 +1410,7 @@
           if (map[e.code]) {
             move(map[e.code]);
             e.preventDefault();
-          }
+          } else if (/^Digit[1-4]$/.test(e.code)) $(root, "#tab" + e.code.slice(5)).click();
         };
         addEventListener("keydown", kd);
         root.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => move(b.dataset.d)));
@@ -1278,7 +1453,7 @@
           t: "Вкладки-лабиринт",
           d: "Лабиринт разложен по четырём вкладкам. Шарик перекатывается из одной в другую, а вы ищете выход.",
           tag: "клавиши или кнопки",
-          rule: "Ведите шарик стрелками. Оранжевые числа ведут в другую вкладку, переключитесь туда сами. Выход в одной из комнат.",
+          rule: "Ведите шарик стрелками. Оранжевые числа ведут в другую вкладку, переключитесь туда сами (клавиши 1–4). Выход в одной из комнат. Звёзды — за путь, близкий к кратчайшему.",
           f: game5,
         },
       ];
@@ -1319,12 +1494,14 @@
           '</h2></div><p class="rule">' +
           g.rule +
           '</p><div class="stage" id="stage"></div></div>';
+        const mb = Games.muteButton();
+        mb.style.marginLeft = "auto";
+        app.querySelector(".bar").appendChild(mb);
         stopFn = g.f(document.getElementById("stage"));
         scrollTo(0, 0);
       }
       addEventListener("hashchange", route);
       route();
     </script>
-    <script src="shared/core.js" defer></script>
   </body>
 </html>

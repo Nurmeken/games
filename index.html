@@ -1,351 +1,1322 @@
 <!doctype html>
 <html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Чудные игры</title>
-<meta name="description" content="Пять необычных игр в одном сайте: обратный тетрис, игра на тишину, пиксель в день, забег с призраками и лабиринт из вкладок.">
-<meta name="robots" content="noindex">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#e7ece5; --panel:#f6f8f4; --ink:#14201a; --muted:#4f5d56; --line:#bfc9be;
-  --accent:#ff5a24; --blue:#2f6fed; --green:#1f9d6b;
-  --font-head:'Unbounded',sans-serif; --font-body:'Onest',sans-serif;
-  --gutter:16px; --ease:cubic-bezier(.2,.7,.2,1);
-}
-*{box-sizing:border-box}
-img,video,canvas{max-width:100%;height:auto}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--font-body)}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 var(--gutter)}
-h1,h2{font-family:var(--font-head);font-weight:800;text-wrap:balance;margin:0}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Чудные игры</title>
+    <meta
+      name="description"
+      content="Пять необычных игр в одном сайте: обратный тетрис, игра на тишину, пиксель в день, забег с призраками и лабиринт из вкладок."
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #e7ece5;
+        --panel: #f6f8f4;
+        --ink: #14201a;
+        --muted: #4f5d56;
+        --line: #bfc9be;
+        --accent: #ff5a24;
+        --blue: #2f6fed;
+        --green: #1f9d6b;
+        --font-head: "Unbounded", sans-serif;
+        --font-body: "Onest", sans-serif;
+        --gutter: 16px;
+        --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      img,
+      video,
+      canvas {
+        max-width: 100%;
+        height: auto;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 17px/1.5 var(--font-body);
+      }
+      a {
+        color: inherit;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 var(--gutter);
+      }
+      h1,
+      h2 {
+        font-family: var(--font-head);
+        font-weight: 800;
+        text-wrap: balance;
+        margin: 0;
+      }
+      :focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
 
-/* главная */
-.top{padding:56px 0 32px}
-.top h1{font-size:clamp(2.6rem,11vw,7.5rem);line-height:.92;letter-spacing:-.03em}
-.top p{max-width:34em;margin:20px 0 0;font-size:1.1rem;color:var(--muted)}
-.list{margin:24px 0 0;padding:0;list-style:none;border-bottom:1px solid var(--ink)}
-.list li{border-top:1px solid var(--ink)}
-.row{display:grid;grid-template-columns:3.2rem 1fr;gap:4px 16px;align-items:baseline;padding:22px 12px;text-decoration:none;transition:background .2s var(--ease),color .2s var(--ease)}
-.row:hover,.row:focus-visible{background:var(--ink);color:var(--panel)}
-.row .n{font:800 1.6rem/1 var(--font-head);color:var(--accent)}
-.row h2{font-size:clamp(1.3rem,4.5vw,2rem);letter-spacing:-.01em}
-.row p{grid-column:2;margin:4px 0 0;color:inherit;opacity:.8;max-width:42em}
-.row .tag{grid-column:2;font-size:.85rem;font-weight:600;opacity:.8}
-@media(min-width:760px){
-  .row{grid-template-columns:4.5rem 1fr 11rem;padding:26px 16px;align-items:center}
-  .row p{grid-column:2}
-  .row .tag{grid-column:3;grid-row:1 / span 2;text-align:right}
-}
-.foot{padding:28px 0 56px;color:var(--muted);font-size:.9rem}
+      /* главная */
+      .top {
+        padding: 56px 0 32px;
+      }
+      .top h1 {
+        font-size: clamp(2.6rem, 11vw, 7.5rem);
+        line-height: 0.92;
+        letter-spacing: -0.03em;
+      }
+      .top p {
+        max-width: 34em;
+        margin: 20px 0 0;
+        font-size: 1.1rem;
+        color: var(--muted);
+      }
+      .list {
+        margin: 24px 0 0;
+        padding: 0;
+        list-style: none;
+        border-bottom: 1px solid var(--ink);
+      }
+      .list li {
+        border-top: 1px solid var(--ink);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 3.2rem 1fr;
+        gap: 4px 16px;
+        align-items: baseline;
+        padding: 22px 12px;
+        text-decoration: none;
+        transition:
+          background 0.2s var(--ease),
+          color 0.2s var(--ease);
+      }
+      .row:hover,
+      .row:focus-visible {
+        background: var(--ink);
+        color: var(--panel);
+      }
+      .row .n {
+        font: 800 1.6rem/1 var(--font-head);
+        color: var(--accent);
+      }
+      .row h2 {
+        font-size: clamp(1.3rem, 4.5vw, 2rem);
+        letter-spacing: -0.01em;
+      }
+      .row p {
+        grid-column: 2;
+        margin: 4px 0 0;
+        color: inherit;
+        opacity: 0.8;
+        max-width: 42em;
+      }
+      .row .tag {
+        grid-column: 2;
+        font-size: 0.85rem;
+        font-weight: 600;
+        opacity: 0.8;
+      }
+      @media (min-width: 760px) {
+        .row {
+          grid-template-columns: 4.5rem 1fr 11rem;
+          padding: 26px 16px;
+          align-items: center;
+        }
+        .row p {
+          grid-column: 2;
+        }
+        .row .tag {
+          grid-column: 3;
+          grid-row: 1 / span 2;
+          text-align: right;
+        }
+      }
+      .foot {
+        padding: 28px 0 56px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
 
-/* страница игры */
-.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:20px 0 8px}
-.bar h2{font-size:clamp(1.4rem,5vw,2.2rem)}
-.rule{max-width:44em;margin:4px 0 18px;color:var(--muted)}
-.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:56px;display:flex;flex-direction:column;align-items:center;gap:12px}
-.cv{display:block;width:100%;background:#fff;border-radius:8px;touch-action:manipulation}
-.hud{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;width:100%}
-.msg{margin:0;min-height:1.5em;text-align:center;color:var(--muted);font-size:.95rem}
-.btn{min-height:44px;padding:0 18px;border:2px solid var(--ink);border-radius:10px;background:var(--ink);color:var(--panel);font:600 1rem var(--font-body);cursor:pointer;transition:transform .12s var(--ease),background .12s}
-.btn:hover{transform:translateY(-1px)}
-.btn:active{transform:scale(.97)}
-.btn.alt{background:transparent;color:var(--ink)}
-.btn.go{background:var(--accent);border-color:var(--accent);color:var(--ink)}
-.btn[disabled]{opacity:.45;cursor:default;transform:none}
-.pad{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.pad .btn{min-width:64px;touch-action:none;user-select:none}
-.swatches{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.sw{width:44px;height:44px;border-radius:10px;border:3px solid transparent;cursor:pointer}
-.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}
-.tabs{display:flex;gap:4px;width:100%;max-width:480px;border-bottom:2px solid var(--ink)}
-.tab{flex:1;min-height:44px;border:2px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--bg);font:600 .95rem var(--font-body);cursor:pointer;color:var(--ink)}
-.tab[aria-selected="true"]{background:var(--panel);border-color:var(--ink);transform:translateY(2px)}
-.tab.pulse{animation:pulse .9s var(--ease) 3}
-@keyframes pulse{50%{background:var(--accent)}}
-label.chk{display:flex;gap:8px;align-items:center;min-height:44px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<main id="app"></main>
+      /* страница игры */
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        align-items: center;
+        padding: 20px 0 8px;
+      }
+      .bar h2 {
+        font-size: clamp(1.4rem, 5vw, 2.2rem);
+      }
+      .rule {
+        max-width: 44em;
+        margin: 4px 0 18px;
+        color: var(--muted);
+      }
+      .stage {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .cv {
+        display: block;
+        width: 100%;
+        background: #fff;
+        border-radius: 8px;
+        touch-action: manipulation;
+      }
+      .hud {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+      }
+      .msg {
+        margin: 0;
+        min-height: 1.5em;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .btn {
+        min-height: 44px;
+        padding: 0 18px;
+        border: 2px solid var(--ink);
+        border-radius: 10px;
+        background: var(--ink);
+        color: var(--panel);
+        font: 600 1rem var(--font-body);
+        cursor: pointer;
+        transition:
+          transform 0.12s var(--ease),
+          background 0.12s;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn.alt {
+        background: transparent;
+        color: var(--ink);
+      }
+      .btn.go {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--ink);
+      }
+      .btn[disabled] {
+        opacity: 0.45;
+        cursor: default;
+        transform: none;
+      }
+      .pad {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .pad .btn {
+        min-width: 64px;
+        touch-action: none;
+        user-select: none;
+      }
+      .swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+      }
+      .sw {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        border: 3px solid transparent;
+        cursor: pointer;
+      }
+      .sw[aria-pressed="true"] {
+        border-color: var(--ink);
+        box-shadow: 0 0 0 2px var(--panel) inset;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        width: 100%;
+        max-width: 480px;
+        border-bottom: 2px solid var(--ink);
+      }
+      .tab {
+        flex: 1;
+        min-height: 44px;
+        border: 2px solid var(--line);
+        border-bottom: 0;
+        border-radius: 10px 10px 0 0;
+        background: var(--bg);
+        font: 600 0.95rem var(--font-body);
+        cursor: pointer;
+        color: var(--ink);
+      }
+      .tab[aria-selected="true"] {
+        background: var(--panel);
+        border-color: var(--ink);
+        transform: translateY(2px);
+      }
+      .tab.pulse {
+        animation: pulse 0.9s var(--ease) 3;
+      }
+      @keyframes pulse {
+        50% {
+          background: var(--accent);
+        }
+      }
+      label.chk {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
 
-<script>
-'use strict';
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const $=(r,s)=>r.querySelector(s);
-const rnd=n=>Math.floor(Math.random()*n);
+    <script>
+      "use strict";
+      const ls = {
+        get(k, d) {
+          try {
+            const v = localStorage.getItem(k);
+            return v ? JSON.parse(v) : d;
+          } catch (e) {
+            return d;
+          }
+        },
+        set(k, v) {
+          try {
+            localStorage.setItem(k, JSON.stringify(v));
+          } catch (e) {}
+        },
+      };
+      const $ = (r, s) => r.querySelector(s);
+      const rnd = (n) => Math.floor(Math.random() * n);
 
-/* ============ 1. Разбор: обратный тетрис ============ */
-function game1(root){
-  const COLS=9,ROWS=16,CS=32,COLORS=['#ff5a24','#f2b705','#1f9d6b','#2f6fed','#e8478b','#0f9fb5'];
-  const SH=[[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,2]],[[1,0],[1,1],[1,2],[0,2]],[[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[1,1],[2,1]]];
-  root.innerHTML='<canvas class="cv" width="'+COLS*CS+'" height="'+ROWS*CS+'" style="max-width:'+COLS*CS+'px" aria-label="Башня из фигур"></canvas><div class="hud"><span>Счёт: <b id="s">0</b></span><span>Рекорд: <b id="b">0</b></span><button class="btn alt" id="re">Заново</button></div><p class="msg" id="m" role="status"></p>';
-  const cv=$(root,'canvas'),cx=cv.getContext('2d');cv.style.background='#d5ddd2';
-  let pieces,grid,nid,score,over,interval,spawnT,shake=0,raf,last=0,best=ls.get('g1best',0);
-  const say=t=>$(root,'#m').textContent=t;
-  const upd=()=>{$(root,'#s').textContent=score;if(score>best){best=score;ls.set('g1best',best)}$(root,'#b').textContent=best};
-  const rebuild=()=>{grid=Array.from({length:ROWS},()=>Array(COLS).fill(0));for(const p of pieces)for(const[r,c]of p.cells)grid[r][c]=p.id};
-  const maxR=p=>Math.max(...p.cells.map(c=>c[0]));
-  const canFall=p=>p.cells.every(([r,c])=>r+1<ROWS&&(grid[r+1][c]===0||grid[r+1][c]===p.id));
-  const free=p=>p.cells.every(([r,c])=>r===0||grid[r-1][c]===0||grid[r-1][c]===p.id);
-  function settle(){let moved=true;while(moved){moved=false;pieces.sort((a,b)=>maxR(b)-maxR(a));for(const p of pieces){while(canFall(p)){p.cells.forEach(c=>c[0]++);rebuild();moved=true}}}}
-  function spawn(){
-    let sh=SH[rnd(SH.length)];for(let k=rnd(4);k>0;k--)sh=sh.map(([x,y])=>[-y,x]);
-    const mx=Math.min(...sh.map(a=>a[0])),my=Math.min(...sh.map(a=>a[1]));sh=sh.map(([x,y])=>[x-mx,y-my]);
-    const w=Math.max(...sh.map(a=>a[0]))+1;
-    const cols=[...Array(COLS-w+1).keys()].sort(()=>Math.random()-.5);
-    for(const c0 of cols){const cells=sh.map(([x,y])=>[y,x+c0]);
-      if(cells.every(([r,c])=>grid[r][c]===0)){pieces.push({id:nid++,color:COLORS[rnd(COLORS.length)],cells});rebuild();settle();return true}}
-    over=true;say('Башня упёрлась в потолок. Счёт: '+score+'.');return false;
-  }
-  function reset(){pieces=[];nid=1;score=0;over=false;interval=3600;spawnT=0;rebuild();for(let i=0;i<5;i++)spawn();say('Вытаскивайте фигуры с тёмной рамкой: на них ничего не лежит.');upd()}
-  function draw(){
-    cx.save();cx.clearRect(0,0,cv.width,cv.height);
-    if(shake>0)cx.translate((Math.random()-.5)*8,0);
-    for(const p of pieces){const f=free(p);
-      for(const[r,c]of p.cells){cx.fillStyle=p.color;cx.beginPath();cx.roundRect(c*CS+1,r*CS+1,CS-2,CS-2,6);cx.fill();
-        if(f){cx.strokeStyle='#14201a';cx.lineWidth=3;cx.stroke()}}}
-    cx.restore();
-    cx.fillStyle='#14201a';cx.fillRect(0,0,cv.width*Math.min(1,spawnT/interval),4);
-    if(over){cx.fillStyle='rgba(20,32,26,.78)';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#fff';cx.font='800 24px Unbounded,sans-serif';cx.textAlign='center';cx.fillText('Конец',cv.width/2,cv.height/2)}
-  }
-  function loop(t){const dt=Math.min(50,t-last);last=t;
-    if(!over){spawnT+=dt;if(spawnT>=interval){spawnT=0;spawn()}}
-    if(shake>0)shake-=dt;draw();raf=requestAnimationFrame(loop)}
-  cv.addEventListener('click',e=>{if(over)return;const r=cv.getBoundingClientRect();
-    const x=Math.floor((e.clientX-r.left)/r.width*COLS),y=Math.floor((e.clientY-r.top)/r.height*ROWS);
-    const id=grid[y]&&grid[y][x];if(!id)return;const p=pieces.find(q=>q.id===id);
-    if(free(p)){pieces.splice(pieces.indexOf(p),1);rebuild();settle();score+=10;interval=Math.max(1300,interval-70);say('Чисто. Новые фигуры падают всё чаще.')}
-    else{shake=250;spawn();say('Сверху что-то лежит. Штраф: башня выросла.')}
-    upd()});
-  $(root,'#re').onclick=reset;
-  reset();raf=requestAnimationFrame(t=>{last=t;loop(t)});
-  return()=>cancelAnimationFrame(raf);
-}
+      /* ============ 1. Разбор: обратный тетрис ============ */
+      function game1(root) {
+        const COLS = 9,
+          ROWS = 16,
+          CS = 32,
+          COLORS = ["#ff5a24", "#f2b705", "#1f9d6b", "#2f6fed", "#e8478b", "#0f9fb5"];
+        const SH = [
+          [
+            [0, 0],
+            [1, 0],
+            [2, 0],
+            [3, 0],
+          ],
+          [
+            [0, 0],
+            [1, 0],
+            [0, 1],
+            [1, 1],
+          ],
+          [
+            [0, 0],
+            [1, 0],
+            [2, 0],
+            [1, 1],
+          ],
+          [
+            [0, 0],
+            [0, 1],
+            [0, 2],
+            [1, 2],
+          ],
+          [
+            [1, 0],
+            [1, 1],
+            [1, 2],
+            [0, 2],
+          ],
+          [
+            [1, 0],
+            [2, 0],
+            [0, 1],
+            [1, 1],
+          ],
+          [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [2, 1],
+          ],
+        ];
+        root.innerHTML =
+          '<canvas class="cv" width="' +
+          COLS * CS +
+          '" height="' +
+          ROWS * CS +
+          '" style="max-width:' +
+          COLS * CS +
+          'px" aria-label="Башня из фигур"></canvas><div class="hud"><span>Счёт: <b id="s">0</b></span><span>Рекорд: <b id="b">0</b></span><button class="btn alt" id="re">Заново</button></div><p class="msg" id="m" role="status"></p>';
+        const cv = $(root, "canvas"),
+          cx = cv.getContext("2d");
+        cv.style.background = "#d5ddd2";
+        let pieces,
+          grid,
+          nid,
+          score,
+          over,
+          interval,
+          spawnT,
+          shake = 0,
+          raf,
+          last = 0,
+          best = ls.get("g1best", 0);
+        const say = (t) => ($(root, "#m").textContent = t);
+        const upd = () => {
+          $(root, "#s").textContent = score;
+          if (score > best) {
+            best = score;
+            ls.set("g1best", best);
+          }
+          $(root, "#b").textContent = best;
+        };
+        const rebuild = () => {
+          grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+          for (const p of pieces) for (const [r, c] of p.cells) grid[r][c] = p.id;
+        };
+        const maxR = (p) => Math.max(...p.cells.map((c) => c[0]));
+        const canFall = (p) =>
+          p.cells.every(([r, c]) => r + 1 < ROWS && (grid[r + 1][c] === 0 || grid[r + 1][c] === p.id));
+        const free = (p) =>
+          p.cells.every(([r, c]) => r === 0 || grid[r - 1][c] === 0 || grid[r - 1][c] === p.id);
+        function settle() {
+          let moved = true;
+          while (moved) {
+            moved = false;
+            pieces.sort((a, b) => maxR(b) - maxR(a));
+            for (const p of pieces) {
+              while (canFall(p)) {
+                p.cells.forEach((c) => c[0]++);
+                rebuild();
+                moved = true;
+              }
+            }
+          }
+        }
+        function spawn() {
+          let sh = SH[rnd(SH.length)];
+          for (let k = rnd(4); k > 0; k--) sh = sh.map(([x, y]) => [-y, x]);
+          const mx = Math.min(...sh.map((a) => a[0])),
+            my = Math.min(...sh.map((a) => a[1]));
+          sh = sh.map(([x, y]) => [x - mx, y - my]);
+          const w = Math.max(...sh.map((a) => a[0])) + 1;
+          const cols = [...Array(COLS - w + 1).keys()].sort(() => Math.random() - 0.5);
+          for (const c0 of cols) {
+            const cells = sh.map(([x, y]) => [y, x + c0]);
+            if (cells.every(([r, c]) => grid[r][c] === 0)) {
+              pieces.push({ id: nid++, color: COLORS[rnd(COLORS.length)], cells });
+              rebuild();
+              settle();
+              return true;
+            }
+          }
+          over = true;
+          say("Башня упёрлась в потолок. Счёт: " + score + ".");
+          return false;
+        }
+        function reset() {
+          pieces = [];
+          nid = 1;
+          score = 0;
+          over = false;
+          interval = 3600;
+          spawnT = 0;
+          rebuild();
+          for (let i = 0; i < 5; i++) spawn();
+          say("Вытаскивайте фигуры с тёмной рамкой: на них ничего не лежит.");
+          upd();
+        }
+        function draw() {
+          cx.save();
+          cx.clearRect(0, 0, cv.width, cv.height);
+          if (shake > 0) cx.translate((Math.random() - 0.5) * 8, 0);
+          for (const p of pieces) {
+            const f = free(p);
+            for (const [r, c] of p.cells) {
+              cx.fillStyle = p.color;
+              cx.beginPath();
+              cx.roundRect(c * CS + 1, r * CS + 1, CS - 2, CS - 2, 6);
+              cx.fill();
+              if (f) {
+                cx.strokeStyle = "#14201a";
+                cx.lineWidth = 3;
+                cx.stroke();
+              }
+            }
+          }
+          cx.restore();
+          cx.fillStyle = "#14201a";
+          cx.fillRect(0, 0, cv.width * Math.min(1, spawnT / interval), 4);
+          if (over) {
+            cx.fillStyle = "rgba(20,32,26,.78)";
+            cx.fillRect(0, 0, cv.width, cv.height);
+            cx.fillStyle = "#fff";
+            cx.font = "800 24px Unbounded,sans-serif";
+            cx.textAlign = "center";
+            cx.fillText("Конец", cv.width / 2, cv.height / 2);
+          }
+        }
+        function loop(t) {
+          const dt = Math.min(50, t - last);
+          last = t;
+          if (!over) {
+            spawnT += dt;
+            if (spawnT >= interval) {
+              spawnT = 0;
+              spawn();
+            }
+          }
+          if (shake > 0) shake -= dt;
+          draw();
+          raf = requestAnimationFrame(loop);
+        }
+        cv.addEventListener("click", (e) => {
+          if (over) return;
+          const r = cv.getBoundingClientRect();
+          const x = Math.floor(((e.clientX - r.left) / r.width) * COLS),
+            y = Math.floor(((e.clientY - r.top) / r.height) * ROWS);
+          const id = grid[y] && grid[y][x];
+          if (!id) return;
+          const p = pieces.find((q) => q.id === id);
+          if (free(p)) {
+            pieces.splice(pieces.indexOf(p), 1);
+            rebuild();
+            settle();
+            score += 10;
+            interval = Math.max(1300, interval - 70);
+            say("Чисто. Новые фигуры падают всё чаще.");
+          } else {
+            shake = 250;
+            spawn();
+            say("Сверху что-то лежит. Штраф: башня выросла.");
+          }
+          upd();
+        });
+        $(root, "#re").onclick = reset;
+        reset();
+        raf = requestAnimationFrame((t) => {
+          last = t;
+          loop(t);
+        });
+        return () => cancelAnimationFrame(raf);
+      }
 
-/* ============ 2. Тишина: управление голосом комнаты ============ */
-function game2(root){
-  root.innerHTML='<canvas class="cv" width="560" height="300" style="max-width:560px" aria-label="Монстр спит, вы крадётесь мимо"></canvas><div class="hud"><button class="btn go" id="mic">Играть с микрофоном</button><button class="btn alt" id="kb">Без микрофона: держите пробел</button></div><p class="msg" id="m" role="status">Монстр спит. Любой шум его будит. Звук с микрофона никуда не отправляется.</p>';
-  const cv=$(root,'canvas'),cx=cv.getContext('2d');
-  let phase='idle',mode='',stream,ac,an,buf,raf,last=0,level=0,ambient=.004,calibT=0,calibSum=0,calibN=0,alert=0,progress=0,held=false;
-  const say=t=>$(root,'#m').textContent=t;
-  const rms=()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length)};
-  const thr=()=>ambient+.02*(1-.6*progress)/(1+ambient*20);
-  async function startMic(){
-    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-      ac=new AudioContext();const src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=1024;src.connect(an);buf=new Float32Array(an.fftSize);
-      mode='mic';phase='calib';calibT=0;calibSum=0;calibN=0;alert=0;progress=0;say('Две секунды замрите: слушаю фоновый шум комнаты.')}
-    catch(e){say('Микрофон недоступен. Разрешите доступ в браузере или играйте с пробелом.')}
-  }
-  function startKb(){stopMic();mode='kb';ambient=.004;phase='play';alert=0;progress=0;say('Держите пробел, чтобы идти. Каждый шаг шумит случайно.')}
-  function stopMic(){try{stream&&stream.getTracks().forEach(t=>t.stop());ac&&ac.close()}catch(e){}stream=null;ac=null}
-  $(root,'#mic').onclick=startMic;$(root,'#kb').onclick=startKb;
-  const kd=e=>{if(e.code==='Space'){held=true;e.preventDefault();if(phase==='won'||phase==='lost')startKb()}},ku=e=>{if(e.code==='Space')held=false};
-  addEventListener('keydown',kd);addEventListener('keyup',ku);
-  function tick(dt){
-    const raw=mode==='mic'?rms():(held?.012+Math.random()*.03:.002+Math.random()*.003);
-    level=raw>level?raw:level*.85+raw*.15;
-    if(phase==='calib'){calibT+=dt;calibSum+=raw;calibN++;if(calibT>=2){ambient=calibSum/calibN;phase='play';say('Крадитесь. Чем дальше, тем чутче монстр.')}}
-    else if(phase==='play'){const t=thr();
-      if(level>t){alert+=(.25+(level-t)/t*.6)*dt}else{alert-=.12*dt;if(mode==='mic'||held)progress+=.035*dt}
-      alert=Math.max(0,alert);
-      if(alert>=1){phase='lost';say('Монстр проснулся. Нажмите кнопку или пробел, чтобы попробовать снова.')}
-      else if(progress>=1){phase='won';progress=1;say('Вы прошли мимо. Попробуйте в шумной комнате.')}}
-  }
-  function draw(){
-    cx.fillStyle='#e3e9e0';cx.fillRect(0,0,560,300);
-    cx.fillStyle='#14201a';cx.fillRect(0,236,560,6);
-    cx.beginPath();cx.ellipse(280,190,100,64,0,0,7);cx.fill();
-    const open=phase==='lost'?1:Math.min(1,alert);
-    cx.save();cx.beginPath();cx.ellipse(280,176,36,24,0,0,7);cx.clip();
-    cx.fillStyle='#fff';cx.fillRect(240,150,80,52);
-    cx.fillStyle='#ff5a24';cx.beginPath();cx.arc(280,176,10*Math.max(.3,open),0,7);cx.fill();
-    cx.fillStyle='#14201a';cx.fillRect(240,150,80,52*(1-open));cx.restore();
-    cx.fillStyle='#2f6fed';cx.beginPath();cx.arc(30+progress*500,224,10,0,7);cx.fill();
-    cx.fillStyle='#14201a';cx.font='600 14px Onest,sans-serif';cx.textAlign='left';
-    cx.fillText('Шум',20,268);cx.fillText('Тревога',20,288);
-    const t=thr(),sc=t*3;
-    cx.fillStyle='#cfd7cc';cx.fillRect(90,256,450,12);cx.fillRect(90,278,450,12);
-    cx.fillStyle=level>t?'#ff5a24':'#1f9d6b';cx.fillRect(90,256,450*Math.min(1,level/sc),12);
-    cx.fillStyle='#14201a';cx.fillRect(90+450/3-1,252,3,20);
-    cx.fillStyle='#ff5a24';cx.fillRect(90,278,450*Math.min(1,alert),12);
-    if(phase==='calib'){cx.fillStyle='rgba(20,32,26,.75)';cx.fillRect(0,0,560,120);cx.fillStyle='#fff';cx.font='800 20px Unbounded,sans-serif';cx.textAlign='center';cx.fillText('Тихо... '+(2-calibT).toFixed(1),280,66)}
-  }
-  function loop(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;if(phase!=='idle')tick(dt);draw();raf=requestAnimationFrame(loop)}
-  raf=requestAnimationFrame(ts=>{last=ts;loop(ts)});
-  const origStart=startMic;$(root,'#mic').onclick=()=>{progress=0;alert=0;origStart()};
-  return()=>{cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku);stopMic()};
-}
+      /* ============ 2. Тишина: управление голосом комнаты ============ */
+      function game2(root) {
+        root.innerHTML =
+          '<canvas class="cv" width="560" height="300" style="max-width:560px" aria-label="Монстр спит, вы крадётесь мимо"></canvas><div class="hud"><button class="btn go" id="mic">Играть с микрофоном</button><button class="btn alt" id="kb">Без микрофона: держите пробел</button></div><p class="msg" id="m" role="status">Монстр спит. Любой шум его будит. Звук с микрофона никуда не отправляется.</p>';
+        const cv = $(root, "canvas"),
+          cx = cv.getContext("2d");
+        let phase = "idle",
+          mode = "",
+          stream,
+          ac,
+          an,
+          buf,
+          raf,
+          last = 0,
+          level = 0,
+          ambient = 0.004,
+          calibT = 0,
+          calibSum = 0,
+          calibN = 0,
+          alert = 0,
+          progress = 0,
+          held = false;
+        const say = (t) => ($(root, "#m").textContent = t);
+        const rms = () => {
+          an.getFloatTimeDomainData(buf);
+          let s = 0;
+          for (const v of buf) s += v * v;
+          return Math.sqrt(s / buf.length);
+        };
+        const thr = () => ambient + (0.02 * (1 - 0.6 * progress)) / (1 + ambient * 20);
+        async function startMic() {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+            });
+            ac = new AudioContext();
+            const src = ac.createMediaStreamSource(stream);
+            an = ac.createAnalyser();
+            an.fftSize = 1024;
+            src.connect(an);
+            buf = new Float32Array(an.fftSize);
+            mode = "mic";
+            phase = "calib";
+            calibT = 0;
+            calibSum = 0;
+            calibN = 0;
+            alert = 0;
+            progress = 0;
+            say("Две секунды замрите: слушаю фоновый шум комнаты.");
+          } catch (e) {
+            say("Микрофон недоступен. Разрешите доступ в браузере или играйте с пробелом.");
+          }
+        }
+        function startKb() {
+          stopMic();
+          mode = "kb";
+          ambient = 0.004;
+          phase = "play";
+          alert = 0;
+          progress = 0;
+          say("Держите пробел, чтобы идти. Каждый шаг шумит случайно.");
+        }
+        function stopMic() {
+          try {
+            stream && stream.getTracks().forEach((t) => t.stop());
+            ac && ac.close();
+          } catch (e) {}
+          stream = null;
+          ac = null;
+        }
+        $(root, "#mic").onclick = startMic;
+        $(root, "#kb").onclick = startKb;
+        const kd = (e) => {
+            if (e.code === "Space") {
+              held = true;
+              e.preventDefault();
+              if (phase === "won" || phase === "lost") startKb();
+            }
+          },
+          ku = (e) => {
+            if (e.code === "Space") held = false;
+          };
+        addEventListener("keydown", kd);
+        addEventListener("keyup", ku);
+        function tick(dt) {
+          const raw =
+            mode === "mic" ? rms() : held ? 0.012 + Math.random() * 0.03 : 0.002 + Math.random() * 0.003;
+          level = raw > level ? raw : level * 0.85 + raw * 0.15;
+          if (phase === "calib") {
+            calibT += dt;
+            calibSum += raw;
+            calibN++;
+            if (calibT >= 2) {
+              ambient = calibSum / calibN;
+              phase = "play";
+              say("Крадитесь. Чем дальше, тем чутче монстр.");
+            }
+          } else if (phase === "play") {
+            const t = thr();
+            if (level > t) {
+              alert += (0.25 + ((level - t) / t) * 0.6) * dt;
+            } else {
+              alert -= 0.12 * dt;
+              if (mode === "mic" || held) progress += 0.035 * dt;
+            }
+            alert = Math.max(0, alert);
+            if (alert >= 1) {
+              phase = "lost";
+              say("Монстр проснулся. Нажмите кнопку или пробел, чтобы попробовать снова.");
+            } else if (progress >= 1) {
+              phase = "won";
+              progress = 1;
+              say("Вы прошли мимо. Попробуйте в шумной комнате.");
+            }
+          }
+        }
+        function draw() {
+          cx.fillStyle = "#e3e9e0";
+          cx.fillRect(0, 0, 560, 300);
+          cx.fillStyle = "#14201a";
+          cx.fillRect(0, 236, 560, 6);
+          cx.beginPath();
+          cx.ellipse(280, 190, 100, 64, 0, 0, 7);
+          cx.fill();
+          const open = phase === "lost" ? 1 : Math.min(1, alert);
+          cx.save();
+          cx.beginPath();
+          cx.ellipse(280, 176, 36, 24, 0, 0, 7);
+          cx.clip();
+          cx.fillStyle = "#fff";
+          cx.fillRect(240, 150, 80, 52);
+          cx.fillStyle = "#ff5a24";
+          cx.beginPath();
+          cx.arc(280, 176, 10 * Math.max(0.3, open), 0, 7);
+          cx.fill();
+          cx.fillStyle = "#14201a";
+          cx.fillRect(240, 150, 80, 52 * (1 - open));
+          cx.restore();
+          cx.fillStyle = "#2f6fed";
+          cx.beginPath();
+          cx.arc(30 + progress * 500, 224, 10, 0, 7);
+          cx.fill();
+          cx.fillStyle = "#14201a";
+          cx.font = "600 14px Onest,sans-serif";
+          cx.textAlign = "left";
+          cx.fillText("Шум", 20, 268);
+          cx.fillText("Тревога", 20, 288);
+          const t = thr(),
+            sc = t * 3;
+          cx.fillStyle = "#cfd7cc";
+          cx.fillRect(90, 256, 450, 12);
+          cx.fillRect(90, 278, 450, 12);
+          cx.fillStyle = level > t ? "#ff5a24" : "#1f9d6b";
+          cx.fillRect(90, 256, 450 * Math.min(1, level / sc), 12);
+          cx.fillStyle = "#14201a";
+          cx.fillRect(90 + 450 / 3 - 1, 252, 3, 20);
+          cx.fillStyle = "#ff5a24";
+          cx.fillRect(90, 278, 450 * Math.min(1, alert), 12);
+          if (phase === "calib") {
+            cx.fillStyle = "rgba(20,32,26,.75)";
+            cx.fillRect(0, 0, 560, 120);
+            cx.fillStyle = "#fff";
+            cx.font = "800 20px Unbounded,sans-serif";
+            cx.textAlign = "center";
+            cx.fillText("Тихо... " + (2 - calibT).toFixed(1), 280, 66);
+          }
+        }
+        function loop(ts) {
+          const dt = Math.min(0.05, (ts - last) / 1000);
+          last = ts;
+          if (phase !== "idle") tick(dt);
+          draw();
+          raf = requestAnimationFrame(loop);
+        }
+        raf = requestAnimationFrame((ts) => {
+          last = ts;
+          loop(ts);
+        });
+        const origStart = startMic;
+        $(root, "#mic").onclick = () => {
+          progress = 0;
+          alert = 0;
+          origStart();
+        };
+        return () => {
+          cancelAnimationFrame(raf);
+          removeEventListener("keydown", kd);
+          removeEventListener("keyup", ku);
+          stopMic();
+        };
+      }
 
-/* ============ 3. Один пиксель в день ============ */
-function game3(root){
-  const N=40,CS=12,PAL=['#ffb703','#2a9d5c','#1b6e41','#2f6fed','#ff5a24','#e8478b','#ffffff','#14201a'];
-  const art=(x,y)=>{if((x-28)**2+(y-10)**2<=36)return PAL[0];const h=28+Math.round(3*Math.sin(x/5));if(y>=35)return PAL[2];if(y>=h)return PAL[1];return null};
-  const artList=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=art(x,y);if(c)artList.push([x,y,c])}
-  const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  let st=ls.get('g3',null);if(!st){st={start:Date.now()-4*864e5,off:0,mine:[]};ls.set('g3',st)}
-  root.innerHTML='<canvas class="cv" width="'+N*CS+'" height="'+N*CS+'" style="max-width:'+N*CS+'px" aria-label="Общий холст"></canvas><div class="swatches" id="sw"></div><div class="hud"><button class="btn alt" id="nx">Следующий день (демо)</button><label class="chk"><input type="checkbox" id="hint"> Подсказать, что рисуют соседи</label></div><p class="msg" id="m" role="status"></p><p class="msg">Демо без сервера: соседи и вандалы симулируются в вашем браузере, ваши пиксели хранятся на этом устройстве.</p>';
-  const cv=$(root,'canvas'),cx=cv.getContext('2d');let color=PAL[4],world;
-  const day=()=>Math.floor((Date.now()-st.start)/864e5)+st.off;
-  function build(){const w=Array.from({length:N*N},()=>null),D=day();
-    for(let d=0;d<=D;d++){const r=mul(d*7919+13);
-      for(let i=0;i<30;i++){if(r()<.6){const a=artList[Math.floor(r()*artList.length)];w[a[1]*N+a[0]]=a[2]}else w[Math.floor(r()*N*N)]=PAL[Math.floor(r()*PAL.length)]}
-      for(const m of st.mine)if(m.d===d)w[m.y*N+m.x]=m.c}
-    return w}
-  function draw(){cx.fillStyle='#fff';cx.fillRect(0,0,N*CS,N*CS);
-    const hint=$(root,'#hint').checked;
-    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=world[y*N+x];
-      if(c){cx.fillStyle=c;cx.fillRect(x*CS,y*CS,CS,CS)}
-      else if(hint){const a=art(x,y);if(a){cx.globalAlpha=.25;cx.fillStyle=a;cx.fillRect(x*CS,y*CS,CS,CS);cx.globalAlpha=1}}}
-    let ok=0;for(const[x,y,c]of artList)if(world[y*N+x]===c)ok++;
-    return Math.round(ok/artList.length*100)}
-  function refresh(){world=build();const pct=draw();const used=st.mine.some(m=>m.d===day());
-    $(root,'#m').textContent='День '+(day()+1)+'. '+(used?'Ваш пиксель на сегодня поставлен. Ждите завтра или нажмите «Следующий день».':'Ваш пиксель на сегодня свободен. Кликните по холсту.')+' Картина собрана на '+pct+'%.'}
-  const sw=$(root,'#sw');
-  PAL.forEach(c=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.setAttribute('aria-label','Цвет '+c);b.setAttribute('aria-pressed',c===color);b.onclick=()=>{color=c;sw.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',s===b))};sw.appendChild(b)});
-  cv.addEventListener('click',e=>{if(st.mine.some(m=>m.d===day()))return;const r=cv.getBoundingClientRect();
-    const x=Math.floor((e.clientX-r.left)/r.width*N),y=Math.floor((e.clientY-r.top)/r.height*N);
-    st.mine.push({d:day(),x,y,c:color});ls.set('g3',st);refresh()});
-  $(root,'#nx').onclick=()=>{st.off++;ls.set('g3',st);refresh()};
-  $(root,'#hint').onchange=()=>refresh();
-  refresh();
-  return()=>{};
-}
+      /* ============ 3. Один пиксель в день ============ */
+      function game3(root) {
+        const N = 40,
+          CS = 12,
+          PAL = ["#ffb703", "#2a9d5c", "#1b6e41", "#2f6fed", "#ff5a24", "#e8478b", "#ffffff", "#14201a"];
+        const art = (x, y) => {
+          if ((x - 28) ** 2 + (y - 10) ** 2 <= 36) return PAL[0];
+          const h = 28 + Math.round(3 * Math.sin(x / 5));
+          if (y >= 35) return PAL[2];
+          if (y >= h) return PAL[1];
+          return null;
+        };
+        const artList = [];
+        for (let y = 0; y < N; y++)
+          for (let x = 0; x < N; x++) {
+            const c = art(x, y);
+            if (c) artList.push([x, y, c]);
+          }
+        const mul = (a) => () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        let st = ls.get("g3", null);
+        if (!st) {
+          st = { start: Date.now() - 4 * 864e5, off: 0, mine: [] };
+          ls.set("g3", st);
+        }
+        root.innerHTML =
+          '<canvas class="cv" width="' +
+          N * CS +
+          '" height="' +
+          N * CS +
+          '" style="max-width:' +
+          N * CS +
+          'px" aria-label="Общий холст"></canvas><div class="swatches" id="sw"></div><div class="hud"><button class="btn alt" id="nx">Следующий день (демо)</button><label class="chk"><input type="checkbox" id="hint"> Подсказать, что рисуют соседи</label></div><p class="msg" id="m" role="status"></p><p class="msg">Демо без сервера: соседи и вандалы симулируются в вашем браузере, ваши пиксели хранятся на этом устройстве.</p>';
+        const cv = $(root, "canvas"),
+          cx = cv.getContext("2d");
+        let color = PAL[4],
+          world;
+        const day = () => Math.floor((Date.now() - st.start) / 864e5) + st.off;
+        function build() {
+          const w = Array.from({ length: N * N }, () => null),
+            D = day();
+          for (let d = 0; d <= D; d++) {
+            const r = mul(d * 7919 + 13);
+            for (let i = 0; i < 30; i++) {
+              if (r() < 0.6) {
+                const a = artList[Math.floor(r() * artList.length)];
+                w[a[1] * N + a[0]] = a[2];
+              } else w[Math.floor(r() * N * N)] = PAL[Math.floor(r() * PAL.length)];
+            }
+            for (const m of st.mine) if (m.d === d) w[m.y * N + m.x] = m.c;
+          }
+          return w;
+        }
+        function draw() {
+          cx.fillStyle = "#fff";
+          cx.fillRect(0, 0, N * CS, N * CS);
+          const hint = $(root, "#hint").checked;
+          for (let y = 0; y < N; y++)
+            for (let x = 0; x < N; x++) {
+              const c = world[y * N + x];
+              if (c) {
+                cx.fillStyle = c;
+                cx.fillRect(x * CS, y * CS, CS, CS);
+              } else if (hint) {
+                const a = art(x, y);
+                if (a) {
+                  cx.globalAlpha = 0.25;
+                  cx.fillStyle = a;
+                  cx.fillRect(x * CS, y * CS, CS, CS);
+                  cx.globalAlpha = 1;
+                }
+              }
+            }
+          let ok = 0;
+          for (const [x, y, c] of artList) if (world[y * N + x] === c) ok++;
+          return Math.round((ok / artList.length) * 100);
+        }
+        function refresh() {
+          world = build();
+          const pct = draw();
+          const used = st.mine.some((m) => m.d === day());
+          $(root, "#m").textContent =
+            "День " +
+            (day() + 1) +
+            ". " +
+            (used
+              ? "Ваш пиксель на сегодня поставлен. Ждите завтра или нажмите «Следующий день»."
+              : "Ваш пиксель на сегодня свободен. Кликните по холсту.") +
+            " Картина собрана на " +
+            pct +
+            "%.";
+        }
+        const sw = $(root, "#sw");
+        PAL.forEach((c) => {
+          const b = document.createElement("button");
+          b.className = "sw";
+          b.style.background = c;
+          b.setAttribute("aria-label", "Цвет " + c);
+          b.setAttribute("aria-pressed", c === color);
+          b.onclick = () => {
+            color = c;
+            sw.querySelectorAll(".sw").forEach((s) => s.setAttribute("aria-pressed", s === b));
+          };
+          sw.appendChild(b);
+        });
+        cv.addEventListener("click", (e) => {
+          if (st.mine.some((m) => m.d === day())) return;
+          const r = cv.getBoundingClientRect();
+          const x = Math.floor(((e.clientX - r.left) / r.width) * N),
+            y = Math.floor(((e.clientY - r.top) / r.height) * N);
+          st.mine.push({ d: day(), x, y, c: color });
+          ls.set("g3", st);
+          refresh();
+        });
+        $(root, "#nx").onclick = () => {
+          st.off++;
+          ls.set("g3", st);
+          refresh();
+        };
+        $(root, "#hint").onchange = () => refresh();
+        refresh();
+        return () => {};
+      }
 
-/* ============ 4. Двойник: забег с призраками ============ */
-function game4(root){
-  const W=640,H=360,GY=300,FLAG=3500,WORLD=3700;
-  const ground=[[0,500],[600,1000],[1100,1500],[1600,2000],[2100,2400],[2500,3700]];
-  const plats=[{x:660,y:225,w:110},{x:1180,y:215,w:100},{x:1700,y:225,w:110},{x:2180,y:215,w:100}];
-  root.innerHTML='<canvas class="cv" width="'+W+'" height="'+H+'" style="max-width:'+W+'px" aria-label="Платформер с призраками"></canvas><div class="hud"><span>Время: <b id="t">0.0</b> с</span><span>Призраков: <b id="g">0</b></span><span>Рекорд: <b id="b">нет</b></span><button class="btn alt" id="cl">Стереть призраков</button></div><div class="pad"><button class="btn" id="bl">Влево</button><button class="btn" id="bj">Прыжок</button><button class="btn" id="br">Вправо</button></div><p class="msg" id="m" role="status"></p>';
-  const cv=$(root,'canvas'),cx=cv.getContext('2d');
-  const keys={l:false,r:false,j:false};
-  let runs=ls.get('g4runs',[]),best=ls.get('g4best',null),p,tick,frames,stun,raf,last=0,acc=0,done=0,attempt=1,msgT=0;
-  const say=t=>$(root,'#m').textContent=t;
-  const solids=ground.map(([a,b])=>({x:a,y:GY,w:b-a,h:80}));
-  const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-  function reset(){p={x:40,y:GY-30,w:22,h:30,vx:0,vy:0,on:false};tick=0;frames=[];stun=0;done=0;$(root,'#g').textContent=runs.length;$(root,'#b').textContent=best?best.toFixed(1)+' с':'нет'}
-  function finish(ok){
-    if(frames.length<6000){runs.push({f:frames,fin:ok});runs=runs.slice(-6);ls.set('g4runs',runs)}
-    if(ok){const t=tick/60;if(!best||t<best){best=t;ls.set('g4best',best)}say('Финиш: '+t.toFixed(1)+' с. Ваш забег станет призраком.')}
-    else say('Упали. Эта попытка тоже станет призраком, пока не дойдёт до флага.');
-    done=1;msgT=70;attempt++}
-  function step(){
-    if(done){if(--msgT<=0)reset();return}
-    const ax=(keys.l?-1:0)+(keys.r?1:0);
-    p.vx=ax*3.4*(stun>0?.3:1);if(stun>0)stun--;
-    p.vy+=.5;if(keys.j&&p.on){p.vy=-10.5;p.on=false}
-    p.x=Math.max(0,p.x+p.vx);
-    for(const s of solids)if(hit(p,s)){if(p.vx>0)p.x=s.x-p.w;else if(p.vx<0)p.x=s.x+s.w}
-    const pb=p.y+p.h;p.y+=p.vy;p.on=false;
-    for(const s of solids)if(hit(p,s)){if(p.vy>0){p.y=s.y-p.h;p.vy=0;p.on=true}}
-    for(const q of plats)if(p.vy>=0&&pb<=q.y+1&&p.x<q.x+q.w&&p.x+p.w>q.x&&p.y+p.h>=q.y){p.y=q.y-p.h;p.vy=0;p.on=true}
-    frames.push(Math.round(p.x),Math.round(p.y));tick++;
-    for(const g of runs){const i=Math.min(tick,g.f.length/2-1)*2;if(tick>g.f.length/2&&!g.fin)continue;
-      if(hit(p,{x:g.f[i],y:g.f[i+1],w:22,h:30})){stun=18;p.x+=p.x<g.f[i]?-3:3}}
-    if(p.y>420)return finish(false);
-    if(p.x+p.w>=FLAG)return finish(true);
-  }
-  function draw(){
-    const cam=Math.max(0,Math.min(WORLD-W,p.x-200));
-    cx.fillStyle='#e3e9e0';cx.fillRect(0,0,W,H);cx.save();cx.translate(-cam,0);
-    cx.fillStyle='#14201a';for(const s of solids)cx.fillRect(s.x,s.y,s.w,s.h);
-    cx.fillStyle='#1f9d6b';for(const q of plats)cx.fillRect(q.x,q.y,q.w,10);
-    cx.fillStyle='#14201a';cx.fillRect(FLAG,GY-90,4,90);cx.fillStyle='#ff5a24';cx.fillRect(FLAG+4,GY-90,34,22);
-    for(const g of runs){const i=Math.min(tick,g.f.length/2-1)*2;if(tick>g.f.length/2&&!g.fin)continue;
-      cx.globalAlpha=.55;cx.fillStyle='#2f6fed';cx.beginPath();cx.roundRect(g.f[i],g.f[i+1],22,30,6);cx.fill();cx.globalAlpha=1}
-    cx.fillStyle=stun>0?'#f2b705':'#ff5a24';cx.beginPath();cx.roundRect(p.x,p.y,p.w,p.h,6);cx.fill();
-    cx.restore();$(root,'#t').textContent=(tick/60).toFixed(1)}
-  function loop(ts){acc+=Math.min(100,ts-last);last=ts;while(acc>=1000/60){step();acc-=1000/60}draw();raf=requestAnimationFrame(loop)}
-  const map={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',Space:'j'};
-  const kd=e=>{if(map[e.code]){keys[map[e.code]]=true;e.preventDefault()}},ku=e=>{if(map[e.code])keys[map[e.code]]=false};
-  addEventListener('keydown',kd);addEventListener('keyup',ku);
-  [['bl','l'],['br','r'],['bj','j']].forEach(([id,k])=>{const b=$(root,'#'+id);
-    b.addEventListener('pointerdown',e=>{keys[k]=true;e.preventDefault()});
-    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-  $(root,'#cl').onclick=()=>{runs=[];best=null;ls.set('g4runs',[]);ls.set('g4best',null);reset();say('Призраков нет. Первый забег ваш.')};
-  reset();say('Стрелки или A, D и пробел. Дойдите до флага. Призрак при касании отбрасывает и замедляет.');
-  raf=requestAnimationFrame(ts=>{last=ts;loop(ts)});
-  return()=>{cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku)};
-}
+      /* ============ 4. Двойник: забег с призраками ============ */
+      function game4(root) {
+        const W = 640,
+          H = 360,
+          GY = 300,
+          FLAG = 3500,
+          WORLD = 3700;
+        const ground = [
+          [0, 500],
+          [600, 1000],
+          [1100, 1500],
+          [1600, 2000],
+          [2100, 2400],
+          [2500, 3700],
+        ];
+        const plats = [
+          { x: 660, y: 225, w: 110 },
+          { x: 1180, y: 215, w: 100 },
+          { x: 1700, y: 225, w: 110 },
+          { x: 2180, y: 215, w: 100 },
+        ];
+        root.innerHTML =
+          '<canvas class="cv" width="' +
+          W +
+          '" height="' +
+          H +
+          '" style="max-width:' +
+          W +
+          'px" aria-label="Платформер с призраками"></canvas><div class="hud"><span>Время: <b id="t">0.0</b> с</span><span>Призраков: <b id="g">0</b></span><span>Рекорд: <b id="b">нет</b></span><button class="btn alt" id="cl">Стереть призраков</button></div><div class="pad"><button class="btn" id="bl">Влево</button><button class="btn" id="bj">Прыжок</button><button class="btn" id="br">Вправо</button></div><p class="msg" id="m" role="status"></p>';
+        const cv = $(root, "canvas"),
+          cx = cv.getContext("2d");
+        const keys = { l: false, r: false, j: false };
+        let runs = ls.get("g4runs", []),
+          best = ls.get("g4best", null),
+          p,
+          tick,
+          frames,
+          stun,
+          raf,
+          last = 0,
+          acc = 0,
+          done = 0,
+          attempt = 1,
+          msgT = 0;
+        const say = (t) => ($(root, "#m").textContent = t);
+        const solids = ground.map(([a, b]) => ({ x: a, y: GY, w: b - a, h: 80 }));
+        const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        function reset() {
+          p = { x: 40, y: GY - 30, w: 22, h: 30, vx: 0, vy: 0, on: false };
+          tick = 0;
+          frames = [];
+          stun = 0;
+          done = 0;
+          $(root, "#g").textContent = runs.length;
+          $(root, "#b").textContent = best ? best.toFixed(1) + " с" : "нет";
+        }
+        function finish(ok) {
+          if (frames.length < 6000) {
+            runs.push({ f: frames, fin: ok });
+            runs = runs.slice(-6);
+            ls.set("g4runs", runs);
+          }
+          if (ok) {
+            const t = tick / 60;
+            if (!best || t < best) {
+              best = t;
+              ls.set("g4best", best);
+            }
+            say("Финиш: " + t.toFixed(1) + " с. Ваш забег станет призраком.");
+          } else say("Упали. Эта попытка тоже станет призраком, пока не дойдёт до флага.");
+          done = 1;
+          msgT = 70;
+          attempt++;
+        }
+        function step() {
+          if (done) {
+            if (--msgT <= 0) reset();
+            return;
+          }
+          const ax = (keys.l ? -1 : 0) + (keys.r ? 1 : 0);
+          p.vx = ax * 3.4 * (stun > 0 ? 0.3 : 1);
+          if (stun > 0) stun--;
+          p.vy += 0.5;
+          if (keys.j && p.on) {
+            p.vy = -10.5;
+            p.on = false;
+          }
+          p.x = Math.max(0, p.x + p.vx);
+          for (const s of solids)
+            if (hit(p, s)) {
+              if (p.vx > 0) p.x = s.x - p.w;
+              else if (p.vx < 0) p.x = s.x + s.w;
+            }
+          const pb = p.y + p.h;
+          p.y += p.vy;
+          p.on = false;
+          for (const s of solids)
+            if (hit(p, s)) {
+              if (p.vy > 0) {
+                p.y = s.y - p.h;
+                p.vy = 0;
+                p.on = true;
+              }
+            }
+          for (const q of plats)
+            if (p.vy >= 0 && pb <= q.y + 1 && p.x < q.x + q.w && p.x + p.w > q.x && p.y + p.h >= q.y) {
+              p.y = q.y - p.h;
+              p.vy = 0;
+              p.on = true;
+            }
+          frames.push(Math.round(p.x), Math.round(p.y));
+          tick++;
+          for (const g of runs) {
+            const i = Math.min(tick, g.f.length / 2 - 1) * 2;
+            if (tick > g.f.length / 2 && !g.fin) continue;
+            if (hit(p, { x: g.f[i], y: g.f[i + 1], w: 22, h: 30 })) {
+              stun = 18;
+              p.x += p.x < g.f[i] ? -3 : 3;
+            }
+          }
+          if (p.y > 420) return finish(false);
+          if (p.x + p.w >= FLAG) return finish(true);
+        }
+        function draw() {
+          const cam = Math.max(0, Math.min(WORLD - W, p.x - 200));
+          cx.fillStyle = "#e3e9e0";
+          cx.fillRect(0, 0, W, H);
+          cx.save();
+          cx.translate(-cam, 0);
+          cx.fillStyle = "#14201a";
+          for (const s of solids) cx.fillRect(s.x, s.y, s.w, s.h);
+          cx.fillStyle = "#1f9d6b";
+          for (const q of plats) cx.fillRect(q.x, q.y, q.w, 10);
+          cx.fillStyle = "#14201a";
+          cx.fillRect(FLAG, GY - 90, 4, 90);
+          cx.fillStyle = "#ff5a24";
+          cx.fillRect(FLAG + 4, GY - 90, 34, 22);
+          for (const g of runs) {
+            const i = Math.min(tick, g.f.length / 2 - 1) * 2;
+            if (tick > g.f.length / 2 && !g.fin) continue;
+            cx.globalAlpha = 0.55;
+            cx.fillStyle = "#2f6fed";
+            cx.beginPath();
+            cx.roundRect(g.f[i], g.f[i + 1], 22, 30, 6);
+            cx.fill();
+            cx.globalAlpha = 1;
+          }
+          cx.fillStyle = stun > 0 ? "#f2b705" : "#ff5a24";
+          cx.beginPath();
+          cx.roundRect(p.x, p.y, p.w, p.h, 6);
+          cx.fill();
+          cx.restore();
+          $(root, "#t").textContent = (tick / 60).toFixed(1);
+        }
+        function loop(ts) {
+          acc += Math.min(100, ts - last);
+          last = ts;
+          while (acc >= 1000 / 60) {
+            step();
+            acc -= 1000 / 60;
+          }
+          draw();
+          raf = requestAnimationFrame(loop);
+        }
+        const map = {
+          ArrowLeft: "l",
+          KeyA: "l",
+          ArrowRight: "r",
+          KeyD: "r",
+          ArrowUp: "j",
+          KeyW: "j",
+          Space: "j",
+        };
+        const kd = (e) => {
+            if (map[e.code]) {
+              keys[map[e.code]] = true;
+              e.preventDefault();
+            }
+          },
+          ku = (e) => {
+            if (map[e.code]) keys[map[e.code]] = false;
+          };
+        addEventListener("keydown", kd);
+        addEventListener("keyup", ku);
+        [
+          ["bl", "l"],
+          ["br", "r"],
+          ["bj", "j"],
+        ].forEach(([id, k]) => {
+          const b = $(root, "#" + id);
+          b.addEventListener("pointerdown", (e) => {
+            keys[k] = true;
+            e.preventDefault();
+          });
+          ["pointerup", "pointerleave", "pointercancel"].forEach((ev) =>
+            b.addEventListener(ev, () => (keys[k] = false)),
+          );
+        });
+        $(root, "#cl").onclick = () => {
+          runs = [];
+          best = null;
+          ls.set("g4runs", []);
+          ls.set("g4best", null);
+          reset();
+          say("Призраков нет. Первый забег ваш.");
+        };
+        reset();
+        say("Стрелки или A, D и пробел. Дойдите до флага. Призрак при касании отбрасывает и замедляет.");
+        raf = requestAnimationFrame((ts) => {
+          last = ts;
+          loop(ts);
+        });
+        return () => {
+          cancelAnimationFrame(raf);
+          removeEventListener("keydown", kd);
+          removeEventListener("keyup", ku);
+        };
+      }
 
-/* ============ 5. Вкладки-лабиринт ============ */
-function game5(root){
-  const R={
-    1:['#########','#S..#...#','#.#.#.#.#','#.#...#2#','#.#####.#','#...3...#','#########'],
-    2:['#########','#1..#..4#','#.#.#.#.#','#.#...#.#','#.#####.#','#.......#','#########'],
-    3:['#########','#1..#...#','#.#.#.#.#','#.#...#.#','#.#####.#','#......4#','#########'],
-    4:['#########','#2..#..3#','###.#.###','#...#...#','#.#####.#','#.....#E#','#########']};
-  const CS=52,CW=9,CH=7;
-  root.innerHTML='<div class="tabs" role="tablist" id="tabs"></div><canvas class="cv" width="'+CW*CS+'" height="'+CH*CS+'" style="max-width:'+CW*CS+'px" aria-label="Комната лабиринта"></canvas><div class="pad"><button class="btn" data-d="u" aria-label="Вверх">Вверх</button></div><div class="pad"><button class="btn" data-d="l">Влево</button><button class="btn" data-d="d">Вниз</button><button class="btn" data-d="r">Вправо</button></div><div class="hud"><span>Шагов: <b id="st">0</b></span><span>Переключений: <b id="sw">0</b></span><button class="btn alt" id="re">Заново</button></div><p class="msg" id="m" role="status"></p>';
-  const cv=$(root,'canvas'),cx=cv.getContext('2d'),tabs=$(root,'#tabs');
-  let ball,view,steps,sw,won;
-  const say=t=>$(root,'#m').textContent=t;
-  const find=(room,ch)=>{for(let y=0;y<CH;y++){const x=R[room][y].indexOf(ch);if(x>=0)return{x,y}}};
-  [1,2,3,4].forEach(n=>{const b=document.createElement('button');b.className='tab';b.id='tab'+n;b.setAttribute('role','tab');b.textContent='Вкладка '+n;b.onclick=()=>{if(view!==n){view=n;sw++;b.classList.remove('pulse');draw()}};tabs.appendChild(b)});
-  function reset(){const s=find(1,'S');ball={room:1,x:s.x,y:s.y};view=1;steps=0;sw=0;won=false;say('Шарик в первой вкладке. Выход где-то в другой. Каждая вкладка показывает только свою комнату.');draw()}
-  function draw(){
-    tabs.querySelectorAll('.tab').forEach((t,i)=>t.setAttribute('aria-selected',i+1===view));
-    $(root,'#st').textContent=steps;$(root,'#sw').textContent=sw;
-    cx.fillStyle='#fff';cx.fillRect(0,0,CW*CS,CH*CS);
-    for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const ch=R[view][y][x];
-      if(ch==='#'){cx.fillStyle='#14201a';cx.fillRect(x*CS,y*CS,CS,CS)}
-      else if(/[1-4]/.test(ch)){cx.fillStyle='#ff5a24';cx.beginPath();cx.arc(x*CS+CS/2,y*CS+CS/2,CS/2-5,0,7);cx.fill();cx.fillStyle='#14201a';cx.font='800 20px Unbounded,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(ch,x*CS+CS/2,y*CS+CS/2+1)}
-      else if(ch==='E'){cx.fillStyle='#1f9d6b';cx.fillRect(x*CS+6,y*CS+6,CS-12,CS-12);cx.fillStyle='#fff';cx.font='600 12px Onest,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Выход',x*CS+CS/2,y*CS+CS/2)}}
-    if(ball.room===view){cx.fillStyle='#2f6fed';cx.beginPath();cx.arc(ball.x*CS+CS/2,ball.y*CS+CS/2,CS/2-9,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.6)';cx.beginPath();cx.arc(ball.x*CS+CS/2-5,ball.y*CS+CS/2-6,5,0,7);cx.fill()}
-    else{cx.fillStyle='rgba(20,32,26,.55)';cx.font='600 16px Onest,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Шарика здесь нет',CW*CS/2,CH*CS-16)}
-  }
-  const dirs={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
-  function move(d){
-    if(won)return;
-    if(ball.room!==view){say('Шарик в другой вкладке. Найдите её.');return}
-    const nx=ball.x+dirs[d][0],ny=ball.y+dirs[d][1],ch=R[view][ny][nx];
-    if(ch==='#')return;ball.x=nx;ball.y=ny;steps++;
-    if(ch==='E'){won=true;say('Выход найден за '+steps+' шагов и '+sw+' переключений вкладок.')}
-    else if(/[1-4]/.test(ch)){const to=+ch,a=find(to,String(ball.room));ball={room:to,x:a.x,y:a.y};
-      say('Шарик выкатился во вкладку '+to+'. Переключитесь туда.');$(root,'#tab'+to).classList.add('pulse')}
-    draw();
-  }
-  const map={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
-  const kd=e=>{if(map[e.code]){move(map[e.code]);e.preventDefault()}};
-  addEventListener('keydown',kd);
-  root.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>move(b.dataset.d));
-  $(root,'#re').onclick=reset;reset();
-  return()=>removeEventListener('keydown',kd);
-}
+      /* ============ 5. Вкладки-лабиринт ============ */
+      function game5(root) {
+        const R = {
+          1: ["#########", "#S..#...#", "#.#.#.#.#", "#.#...#2#", "#.#####.#", "#...3...#", "#########"],
+          2: ["#########", "#1..#..4#", "#.#.#.#.#", "#.#...#.#", "#.#####.#", "#.......#", "#########"],
+          3: ["#########", "#1..#...#", "#.#.#.#.#", "#.#...#.#", "#.#####.#", "#......4#", "#########"],
+          4: ["#########", "#2..#..3#", "###.#.###", "#...#...#", "#.#####.#", "#.....#E#", "#########"],
+        };
+        const CS = 52,
+          CW = 9,
+          CH = 7;
+        root.innerHTML =
+          '<div class="tabs" role="tablist" id="tabs"></div><canvas class="cv" width="' +
+          CW * CS +
+          '" height="' +
+          CH * CS +
+          '" style="max-width:' +
+          CW * CS +
+          'px" aria-label="Комната лабиринта"></canvas><div class="pad"><button class="btn" data-d="u" aria-label="Вверх">Вверх</button></div><div class="pad"><button class="btn" data-d="l">Влево</button><button class="btn" data-d="d">Вниз</button><button class="btn" data-d="r">Вправо</button></div><div class="hud"><span>Шагов: <b id="st">0</b></span><span>Переключений: <b id="sw">0</b></span><button class="btn alt" id="re">Заново</button></div><p class="msg" id="m" role="status"></p>';
+        const cv = $(root, "canvas"),
+          cx = cv.getContext("2d"),
+          tabs = $(root, "#tabs");
+        let ball, view, steps, sw, won;
+        const say = (t) => ($(root, "#m").textContent = t);
+        const find = (room, ch) => {
+          for (let y = 0; y < CH; y++) {
+            const x = R[room][y].indexOf(ch);
+            if (x >= 0) return { x, y };
+          }
+        };
+        [1, 2, 3, 4].forEach((n) => {
+          const b = document.createElement("button");
+          b.className = "tab";
+          b.id = "tab" + n;
+          b.setAttribute("role", "tab");
+          b.textContent = "Вкладка " + n;
+          b.onclick = () => {
+            if (view !== n) {
+              view = n;
+              sw++;
+              b.classList.remove("pulse");
+              draw();
+            }
+          };
+          tabs.appendChild(b);
+        });
+        function reset() {
+          const s = find(1, "S");
+          ball = { room: 1, x: s.x, y: s.y };
+          view = 1;
+          steps = 0;
+          sw = 0;
+          won = false;
+          say(
+            "Шарик в первой вкладке. Выход где-то в другой. Каждая вкладка показывает только свою комнату.",
+          );
+          draw();
+        }
+        function draw() {
+          tabs.querySelectorAll(".tab").forEach((t, i) => t.setAttribute("aria-selected", i + 1 === view));
+          $(root, "#st").textContent = steps;
+          $(root, "#sw").textContent = sw;
+          cx.fillStyle = "#fff";
+          cx.fillRect(0, 0, CW * CS, CH * CS);
+          for (let y = 0; y < CH; y++)
+            for (let x = 0; x < CW; x++) {
+              const ch = R[view][y][x];
+              if (ch === "#") {
+                cx.fillStyle = "#14201a";
+                cx.fillRect(x * CS, y * CS, CS, CS);
+              } else if (/[1-4]/.test(ch)) {
+                cx.fillStyle = "#ff5a24";
+                cx.beginPath();
+                cx.arc(x * CS + CS / 2, y * CS + CS / 2, CS / 2 - 5, 0, 7);
+                cx.fill();
+                cx.fillStyle = "#14201a";
+                cx.font = "800 20px Unbounded,sans-serif";
+                cx.textAlign = "center";
+                cx.textBaseline = "middle";
+                cx.fillText(ch, x * CS + CS / 2, y * CS + CS / 2 + 1);
+              } else if (ch === "E") {
+                cx.fillStyle = "#1f9d6b";
+                cx.fillRect(x * CS + 6, y * CS + 6, CS - 12, CS - 12);
+                cx.fillStyle = "#fff";
+                cx.font = "600 12px Onest,sans-serif";
+                cx.textAlign = "center";
+                cx.textBaseline = "middle";
+                cx.fillText("Выход", x * CS + CS / 2, y * CS + CS / 2);
+              }
+            }
+          if (ball.room === view) {
+            cx.fillStyle = "#2f6fed";
+            cx.beginPath();
+            cx.arc(ball.x * CS + CS / 2, ball.y * CS + CS / 2, CS / 2 - 9, 0, 7);
+            cx.fill();
+            cx.fillStyle = "rgba(255,255,255,.6)";
+            cx.beginPath();
+            cx.arc(ball.x * CS + CS / 2 - 5, ball.y * CS + CS / 2 - 6, 5, 0, 7);
+            cx.fill();
+          } else {
+            cx.fillStyle = "rgba(20,32,26,.55)";
+            cx.font = "600 16px Onest,sans-serif";
+            cx.textAlign = "center";
+            cx.textBaseline = "middle";
+            cx.fillText("Шарика здесь нет", (CW * CS) / 2, CH * CS - 16);
+          }
+        }
+        const dirs = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+        function move(d) {
+          if (won) return;
+          if (ball.room !== view) {
+            say("Шарик в другой вкладке. Найдите её.");
+            return;
+          }
+          const nx = ball.x + dirs[d][0],
+            ny = ball.y + dirs[d][1],
+            ch = R[view][ny][nx];
+          if (ch === "#") return;
+          ball.x = nx;
+          ball.y = ny;
+          steps++;
+          if (ch === "E") {
+            won = true;
+            say("Выход найден за " + steps + " шагов и " + sw + " переключений вкладок.");
+          } else if (/[1-4]/.test(ch)) {
+            const to = +ch,
+              a = find(to, String(ball.room));
+            ball = { room: to, x: a.x, y: a.y };
+            say("Шарик выкатился во вкладку " + to + ". Переключитесь туда.");
+            $(root, "#tab" + to).classList.add("pulse");
+          }
+          draw();
+        }
+        const map = {
+          ArrowUp: "u",
+          KeyW: "u",
+          ArrowDown: "d",
+          KeyS: "d",
+          ArrowLeft: "l",
+          KeyA: "l",
+          ArrowRight: "r",
+          KeyD: "r",
+        };
+        const kd = (e) => {
+          if (map[e.code]) {
+            move(map[e.code]);
+            e.preventDefault();
+          }
+        };
+        addEventListener("keydown", kd);
+        root.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => move(b.dataset.d)));
+        $(root, "#re").onclick = reset;
+        reset();
+        return () => removeEventListener("keydown", kd);
+      }
 
-/* ============ каркас сайта ============ */
-const GAMES=[
-  {t:'Разбор',d:'Тетрис наоборот: фигуры растут в башню, а вы вытаскиваете те, на которых ничего не лежит. Ошибка делает башню выше.',tag:'мышь или палец',rule:'Кликайте по фигуре с тёмной рамкой, чтобы убрать её. Если сверху что-то лежит, вы получите штраф. Башня упёрлась в потолок: игра окончена.',f:game1},
-  {t:'Тишина',d:'Управление голосом комнаты: монстр спит, кашель и скрип стула его будят. Чем шумнее комната, тем строже слух.',tag:'микрофон',rule:'Крадитесь мимо монстра: пока в комнате тихо, вы идёте. Громкий звук поднимает тревогу. Без микрофона можно играть с пробелом.',f:game2},
-  {t:'Один пиксель в день',d:'Общий холст на всех: каждый ставит один пиксель в сутки. Соседи рисуют картину, вандалы портят.',tag:'мышь или палец',rule:'Выберите цвет, поставьте пиксель и помогите дорисовать картину. Следующий пиксель завтра, либо нажмите «Следующий день» для демо.',f:game3},
-  {t:'Двойник',d:'Платформер, где ваши прошлые забеги бегут рядом призраками и мешают вам. Обгоняйте себя вчерашнего.',tag:'клавиши или кнопки',rule:'Стрелки или A, D и пробел. Дойдите до флага. Каждая попытка записывается и возвращается призраком.',f:game4},
-  {t:'Вкладки-лабиринт',d:'Лабиринт разложен по четырём вкладкам. Шарик перекатывается из одной в другую, а вы ищете выход.',tag:'клавиши или кнопки',rule:'Ведите шарик стрелками. Оранжевые числа ведут в другую вкладку, переключитесь туда сами. Выход в одной из комнат.',f:game5}
-];
-const app=document.getElementById('app');let stopFn=null;
-function route(){
-  if(stopFn){stopFn();stopFn=null}
-  const m=location.hash.match(/^#\/(\d)$/),g=m&&GAMES[m[1]-1];
-  if(!g){
-    document.title='Чудные игры';
-    app.innerHTML='<div class="wrap"><header class="top"><h1>Чудные игры</h1><p>Странные игры в одном месте. Всё работает прямо в браузере, без регистрации. Выбирайте.</p></header><ol class="list">'+
-      GAMES.map((g,i)=>'<li><a class="row" href="#/'+(i+1)+'"><span class="n">'+(i+1)+'</span><h2>'+g.t+'</h2><p>'+g.d+'</p><span class="tag">'+g.tag+'</span></a></li>').join('')+
-      '<li><a class="row" href="mir3d.html"><span class="n">6</span><h2>Остров дронов</h2><p>3D-мир от первого лица: ходите, бегайте, прыгайте и стреляйте по дронам, которые летят на вас.</p><span class="tag">мышь и клавиши, есть касания</span></a></li><li><a class="row" href="kubiki.html"><span class="n">7</span><h2>Пит в стране кубиков</h2><p>3D-платформер из игрушечных кубиков: бегайте, прыгайте на врагов, бейте блоки и добегите до флага.</p><span class="tag">клавиши, есть касания</span></a></li><li><a class="row" href="kvaka.html"><span class="n">8</span><h2>Квака и жемчуг</h2><p>Лягушка плюётся цветными жемчужинами: собирайте по три одинаковых, пока цепочка не доползла до воронки.</p><span class="tag">мышь или палец</span></a></li><li><a class="row" href="futbol.html"><span class="n">9</span><h2>Дворовая лига 11 на 11</h2><p>3D-футбол: бегайте, пасуйте, бейте и прыгайте на подбор против команды с искусственным интеллектом. Два тайма, вратари, аут и угловые.</p><span class="tag">клавиши, есть касания</span></a></li></ol><p class="foot">Рекорды и ваши пиксели хранятся только в этом браузере.</p></div>';
-    return;
-  }
-  document.title=g.t+' | Чудные игры';
-  app.innerHTML='<div class="wrap"><div class="bar"><a class="btn alt" href="#/" style="display:inline-flex;align-items:center;text-decoration:none">Все игры</a><h2>'+g.t+'</h2></div><p class="rule">'+g.rule+'</p><div class="stage" id="stage"></div></div>';
-  stopFn=g.f(document.getElementById('stage'));
-  scrollTo(0,0);
-}
-addEventListener('hashchange',route);route();
-</script>
-</body>
+      /* ============ каркас сайта ============ */
+      const GAMES = [
+        {
+          t: "Разбор",
+          d: "Тетрис наоборот: фигуры растут в башню, а вы вытаскиваете те, на которых ничего не лежит. Ошибка делает башню выше.",
+          tag: "мышь или палец",
+          rule: "Кликайте по фигуре с тёмной рамкой, чтобы убрать её. Если сверху что-то лежит, вы получите штраф. Башня упёрлась в потолок: игра окончена.",
+          f: game1,
+        },
+        {
+          t: "Тишина",
+          d: "Управление голосом комнаты: монстр спит, кашель и скрип стула его будят. Чем шумнее комната, тем строже слух.",
+          tag: "микрофон",
+          rule: "Крадитесь мимо монстра: пока в комнате тихо, вы идёте. Громкий звук поднимает тревогу. Без микрофона можно играть с пробелом.",
+          f: game2,
+        },
+        {
+          t: "Один пиксель в день",
+          d: "Общий холст на всех: каждый ставит один пиксель в сутки. Соседи рисуют картину, вандалы портят.",
+          tag: "мышь или палец",
+          rule: "Выберите цвет, поставьте пиксель и помогите дорисовать картину. Следующий пиксель завтра, либо нажмите «Следующий день» для демо.",
+          f: game3,
+        },
+        {
+          t: "Двойник",
+          d: "Платформер, где ваши прошлые забеги бегут рядом призраками и мешают вам. Обгоняйте себя вчерашнего.",
+          tag: "клавиши или кнопки",
+          rule: "Стрелки или A, D и пробел. Дойдите до флага. Каждая попытка записывается и возвращается призраком.",
+          f: game4,
+        },
+        {
+          t: "Вкладки-лабиринт",
+          d: "Лабиринт разложен по четырём вкладкам. Шарик перекатывается из одной в другую, а вы ищете выход.",
+          tag: "клавиши или кнопки",
+          rule: "Ведите шарик стрелками. Оранжевые числа ведут в другую вкладку, переключитесь туда сами. Выход в одной из комнат.",
+          f: game5,
+        },
+      ];
+      const app = document.getElementById("app");
+      let stopFn = null;
+      function route() {
+        if (stopFn) {
+          stopFn();
+          stopFn = null;
+        }
+        const m = location.hash.match(/^#\/(\d)$/),
+          g = m && GAMES[m[1] - 1];
+        if (!g) {
+          document.title = "Чудные игры";
+          app.innerHTML =
+            '<div class="wrap"><header class="top"><h1>Чудные игры</h1><p>Странные игры в одном месте. Всё работает прямо в браузере, без регистрации. Выбирайте.</p></header><ol class="list">' +
+            GAMES.map(
+              (g, i) =>
+                '<li><a class="row" href="#/' +
+                (i + 1) +
+                '"><span class="n">' +
+                (i + 1) +
+                "</span><h2>" +
+                g.t +
+                "</h2><p>" +
+                g.d +
+                '</p><span class="tag">' +
+                g.tag +
+                "</span></a></li>",
+            ).join("") +
+            '<li><a class="row" href="mir3d.html"><span class="n">6</span><h2>Остров дронов</h2><p>3D-мир от первого лица: ходите, бегайте, прыгайте и стреляйте по дронам, которые летят на вас.</p><span class="tag">мышь и клавиши, есть касания</span></a></li><li><a class="row" href="kubiki.html"><span class="n">7</span><h2>Пит в стране кубиков</h2><p>3D-платформер из игрушечных кубиков: бегайте, прыгайте на врагов, бейте блоки и добегите до флага.</p><span class="tag">клавиши, есть касания</span></a></li><li><a class="row" href="kvaka.html"><span class="n">8</span><h2>Квака и жемчуг</h2><p>Лягушка плюётся цветными жемчужинами: собирайте по три одинаковых, пока цепочка не доползла до воронки.</p><span class="tag">мышь или палец</span></a></li><li><a class="row" href="futbol.html"><span class="n">9</span><h2>Дворовая лига 11 на 11</h2><p>3D-футбол: бегайте, пасуйте, бейте и прыгайте на подбор против команды с искусственным интеллектом. Два тайма, вратари, аут и угловые.</p><span class="tag">клавиши, есть касания</span></a></li></ol><p class="foot">Рекорды и ваши пиксели хранятся только в этом браузере.</p></div>';
+          return;
+        }
+        document.title = g.t + " | Чудные игры";
+        app.innerHTML =
+          '<div class="wrap"><div class="bar"><a class="btn alt" href="#/" style="display:inline-flex;align-items:center;text-decoration:none">Все игры</a><h2>' +
+          g.t +
+          '</h2></div><p class="rule">' +
+          g.rule +
+          '</p><div class="stage" id="stage"></div></div>';
+        stopFn = g.f(document.getElementById("stage"));
+        scrollTo(0, 0);
+      }
+      addEventListener("hashchange", route);
+      route();
+    </script>
+  </body>
 </html>

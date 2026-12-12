@@ -1,237 +1,1037 @@
 <!doctype html>
 <html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Квака и жемчуг</title>
-<meta name="description" content="Лягушка плюётся цветными жемчужинами. Собирайте три одинаковых подряд, пока цепочка не доползла до воронки.">
-<meta name="robots" content="noindex">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#e7ece5;--ink:#14201a;--panel:#f6f8f4;--accent:#ff5a24;--font-head:'Unbounded',sans-serif;--font-body:'Onest',sans-serif}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--font-body);-webkit-user-select:none;user-select:none}
-.wrap{max-width:860px;margin:0 auto;padding:12px 16px 32px}
-.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:10px}
-.bar h1{font:800 clamp(1.3rem,5vw,2rem)/1 var(--font-head);margin:0;letter-spacing:-.02em}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
-.chip{background:var(--panel);border-radius:12px;padding:5px 12px;font:800 .9rem var(--font-head);border:1px solid #bfc9be}
-.chip small{display:block;font:600 .68rem var(--font-body);opacity:.7}
-.stage{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(20,32,26,.25);touch-action:none}
-canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;cursor:crosshair;background:#2a6f7a}
-.over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(20,40,40,.45)}
-.card{background:var(--panel);border-radius:16px;padding:22px;max-width:28rem}
-.card h2{font:800 clamp(1.5rem,5vw,2.1rem)/1 var(--font-head);margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
-.card p{margin:0 0 8px;color:#3d4b44}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0 16px;font-size:.92rem}
-.keys b{font-weight:600}
-.row2{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-.btn{min-height:46px;padding:0 20px;border:0;border-radius:12px;background:var(--accent);color:var(--ink);font:600 1.02rem var(--font-body);cursor:pointer}
-.btn.alt{background:transparent;border:2px solid var(--ink)}
-.btn:focus-visible,a:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
-a.back{color:var(--ink)}
-.hint{margin:10px 0 0;color:#4f5d56;font-size:.92rem}
-.hidden{display:none!important}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="bar"><a class="btn alt" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">Все игры</a><h1>Квака и жемчуг</h1>
-    <div class="chips"><div class="chip"><small>Очки</small><span id="sc">0</span></div><div class="chip"><small>Пруд</small><span id="lv">1</span></div><div class="chip"><small>Жизни</small><span id="li">3</span></div><div class="chip"><small>Рекорд</small><span id="bs">0</span></div></div></div>
-  <div class="stage">
-    <canvas id="c" width="800" height="600" aria-label="Лягушка на кувшинке плюётся жемчужинами по цепочке"></canvas>
-    <div class="over" id="over"><div class="card">
-      <h2 id="ot">Квака и жемчуг</h2>
-      <p id="od">Цепочка жемчужин ползёт к воронке. Плюйте в неё цветными шариками: три одинаковых подряд лопаются. Не дайте цепочке дойти до конца.</p>
-      <div class="keys" id="keys"><b>Мышь</b><span>прицел</span><b>Клик или пробел</b><span>выстрел</span><b>Правая кнопка или Q</b><span>поменять шарики местами</span></div>
-      <div class="row2"><button class="btn" id="go">Играть</button></div>
-    </div></div>
-  </div>
-  <p class="hint">Совет: цельтесь между шариков того же цвета, чтобы собрать три и больше. Когда цепочка разорвана, задняя часть догоняет переднюю, и если на стыке цвета совпали, будет комбо.</p>
-</div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <title>Квака и жемчуг</title>
+    <meta
+      name="description"
+      content="Лягушка плюётся цветными жемчужинами. Собирайте три одинаковых подряд, пока цепочка не доползла до воронки."
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #e7ece5;
+        --ink: #14201a;
+        --panel: #f6f8f4;
+        --accent: #ff5a24;
+        --font-head: "Unbounded", sans-serif;
+        --font-body: "Onest", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 17px/1.5 var(--font-body);
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .wrap {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 12px 16px 32px;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .bar h1 {
+        font: 800 clamp(1.3rem, 5vw, 2rem)/1 var(--font-head);
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-left: auto;
+      }
+      .chip {
+        background: var(--panel);
+        border-radius: 12px;
+        padding: 5px 12px;
+        font: 800 0.9rem var(--font-head);
+        border: 1px solid #bfc9be;
+      }
+      .chip small {
+        display: block;
+        font: 600 0.68rem var(--font-body);
+        opacity: 0.7;
+      }
+      .stage {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(20, 32, 26, 0.25);
+        touch-action: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4/3;
+        cursor: crosshair;
+        background: #2a6f7a;
+      }
+      .over {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        background: rgba(20, 40, 40, 0.45);
+      }
+      .card {
+        background: var(--panel);
+        border-radius: 16px;
+        padding: 22px;
+        max-width: 28rem;
+      }
+      .card h2 {
+        font: 800 clamp(1.5rem, 5vw, 2.1rem)/1 var(--font-head);
+        margin: 0 0 10px;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+      .card p {
+        margin: 0 0 8px;
+        color: #3d4b44;
+      }
+      .keys {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 3px 12px;
+        margin: 10px 0 16px;
+        font-size: 0.92rem;
+      }
+      .keys b {
+        font-weight: 600;
+      }
+      .row2 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        align-items: center;
+      }
+      .btn {
+        min-height: 46px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--accent);
+        color: var(--ink);
+        font: 600 1.02rem var(--font-body);
+        cursor: pointer;
+      }
+      .btn.alt {
+        background: transparent;
+        border: 2px solid var(--ink);
+      }
+      .btn:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #2f6fed;
+        outline-offset: 2px;
+      }
+      a.back {
+        color: var(--ink);
+      }
+      .hint {
+        margin: 10px 0 0;
+        color: #4f5d56;
+        font-size: 0.92rem;
+      }
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="bar">
+        <a
+          class="btn alt"
+          href="index.html"
+          style="display: inline-flex; align-items: center; text-decoration: none"
+          >Все игры</a
+        >
+        <h1>Квака и жемчуг</h1>
+        <div class="chips">
+          <div class="chip"><small>Очки</small><span id="sc">0</span></div>
+          <div class="chip"><small>Пруд</small><span id="lv">1</span></div>
+          <div class="chip"><small>Жизни</small><span id="li">3</span></div>
+          <div class="chip"><small>Рекорд</small><span id="bs">0</span></div>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas
+          id="c"
+          width="800"
+          height="600"
+          aria-label="Лягушка на кувшинке плюётся жемчужинами по цепочке"
+        ></canvas>
+        <div class="over" id="over">
+          <div class="card">
+            <h2 id="ot">Квака и жемчуг</h2>
+            <p id="od">
+              Цепочка жемчужин ползёт к воронке. Плюйте в неё цветными шариками: три одинаковых подряд
+              лопаются. Не дайте цепочке дойти до конца.
+            </p>
+            <div class="keys" id="keys">
+              <b>Мышь</b><span>прицел</span><b>Клик или пробел</b><span>выстрел</span
+              ><b>Правая кнопка или Q</b><span>поменять шарики местами</span>
+            </div>
+            <div class="row2"><button class="btn" id="go">Играть</button></div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">
+        Совет: цельтесь между шариков того же цвета, чтобы собрать три и больше. Когда цепочка разорвана,
+        задняя часть догоняет переднюю, и если на стыке цвета совпали, будет комбо.
+      </p>
+    </div>
 
-<script>
-'use strict';
-const $=id=>document.getElementById(id);
-const cv=$('c'),cx=cv.getContext('2d');
-const DPR=Math.min(devicePixelRatio||1,2);cv.width=800*DPR;cv.height=600*DPR;cx.scale(DPR,DPR);
-const W=800,H=600,CX=400,CY=300,R=16,SP=31;
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const cv = $("c"),
+        cx = cv.getContext("2d");
+      const DPR = Math.min(devicePixelRatio || 1, 2);
+      cv.width = 800 * DPR;
+      cv.height = 600 * DPR;
+      cx.scale(DPR, DPR);
+      const W = 800,
+        H = 600,
+        CX = 400,
+        CY = 300,
+        R = 16,
+        SP = 31;
 
-/* ---------- путь ---------- */
-const X=[],Y=[];let PL=0;
-{const raw=[];for(let x=-90;x<=CX;x+=3)raw.push([x,CY-275]);
- const A=4.3*Math.PI;for(let t=0;t<=A;t+=.01){const a=-Math.PI/2+t,r=275-145*(t/A);raw.push([CX+r*Math.cos(a),CY+r*Math.sin(a)])}
- const cum=[0];for(let i=1;i<raw.length;i++)cum.push(cum[i-1]+Math.hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]));
- PL=cum[cum.length-1];let j=0;
- for(let d=0;d<=PL;d+=2){while(cum[j+1]<d)j++;const k=(d-cum[j])/(cum[j+1]-cum[j]||1);X.push(raw[j][0]+(raw[j+1][0]-raw[j][0])*k);Y.push(raw[j][1]+(raw[j+1][1]-raw[j][1])*k)}}
-function posAt(d){if(d<0)return[X[0]+d,Y[0]];const f=d/2,i=Math.min(X.length-2,Math.floor(f)),k=f-i;return[X[i]+(X[i+1]-X[i])*k,Y[i]+(Y[i+1]-Y[i])*k]}
-const HOLE=posAt(PL);
+      /* ---------- путь ---------- */
+      const X = [],
+        Y = [];
+      let PL = 0;
+      {
+        const raw = [];
+        for (let x = -90; x <= CX; x += 3) raw.push([x, CY - 275]);
+        const A = 4.3 * Math.PI;
+        for (let t = 0; t <= A; t += 0.01) {
+          const a = -Math.PI / 2 + t,
+            r = 275 - 145 * (t / A);
+          raw.push([CX + r * Math.cos(a), CY + r * Math.sin(a)]);
+        }
+        const cum = [0];
+        for (let i = 1; i < raw.length; i++)
+          cum.push(cum[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+        PL = cum[cum.length - 1];
+        let j = 0;
+        for (let d = 0; d <= PL; d += 2) {
+          while (cum[j + 1] < d) j++;
+          const k = (d - cum[j]) / (cum[j + 1] - cum[j] || 1);
+          X.push(raw[j][0] + (raw[j + 1][0] - raw[j][0]) * k);
+          Y.push(raw[j][1] + (raw[j + 1][1] - raw[j][1]) * k);
+        }
+      }
+      function posAt(d) {
+        if (d < 0) return [X[0] + d, Y[0]];
+        const f = d / 2,
+          i = Math.min(X.length - 2, Math.floor(f)),
+          k = f - i;
+        return [X[i] + (X[i + 1] - X[i]) * k, Y[i] + (Y[i + 1] - Y[i]) * k];
+      }
+      const HOLE = posAt(PL);
 
-/* ---------- цвета и спрайты ---------- */
-const COLS=['#ff5a5f','#ffb703','#3ddc84','#2ec4d6','#4a7cff','#ff7ac8'];
-function glyph(g,x,s){x.save();x.translate(20,20);x.fillStyle='rgba(255,255,255,.85)';x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=2.2;x.beginPath();
-  if(g===0){x.arc(0,0,s*.55,0,7);x.stroke();x.restore();return}
-  if(g===1){x.moveTo(0,-s);x.lineTo(s,s*.8);x.lineTo(-s,s*.8)}
-  if(g===2){x.rect(-s*.8,-s*.8,s*1.6,s*1.6)}
-  if(g===3){x.moveTo(0,-s);x.lineTo(s,0);x.lineTo(0,s);x.lineTo(-s,0)}
-  if(g===4){for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?s*.45:s;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}}
-  if(g===5){x.moveTo(-s,0);x.lineTo(s,0);x.moveTo(0,-s);x.lineTo(0,s);x.stroke();x.restore();return}
-  x.closePath();x.fill();x.restore()}
-const SPR=COLS.map((c,i)=>{const s=document.createElement('canvas');s.width=s.height=40;const x=s.getContext('2d');
-  const g=x.createRadialGradient(14,13,2,20,20,19);g.addColorStop(0,'#fff');g.addColorStop(.2,c);g.addColorStop(1,shade(c,-.45));
-  x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=3;x.shadowOffsetY=2;x.fillStyle=g;x.beginPath();x.arc(20,19,R,0,7);x.fill();x.shadowColor='transparent';
-  x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(14,12,5,3,-.6,0,7);x.fill();glyph(i,x,6);return s});
-function shade(h,k){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return'rgb('+f(r)+','+f(g)+','+f(b)+')'}
+      /* ---------- цвета и спрайты ---------- */
+      const COLS = ["#ff5a5f", "#ffb703", "#3ddc84", "#2ec4d6", "#4a7cff", "#ff7ac8"];
+      function glyph(g, x, s) {
+        x.save();
+        x.translate(20, 20);
+        x.fillStyle = "rgba(255,255,255,.85)";
+        x.strokeStyle = "rgba(255,255,255,.85)";
+        x.lineWidth = 2.2;
+        x.beginPath();
+        if (g === 0) {
+          x.arc(0, 0, s * 0.55, 0, 7);
+          x.stroke();
+          x.restore();
+          return;
+        }
+        if (g === 1) {
+          x.moveTo(0, -s);
+          x.lineTo(s, s * 0.8);
+          x.lineTo(-s, s * 0.8);
+        }
+        if (g === 2) {
+          x.rect(-s * 0.8, -s * 0.8, s * 1.6, s * 1.6);
+        }
+        if (g === 3) {
+          x.moveTo(0, -s);
+          x.lineTo(s, 0);
+          x.lineTo(0, s);
+          x.lineTo(-s, 0);
+        }
+        if (g === 4) {
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI) / 5 - Math.PI / 2,
+              r = i % 2 ? s * 0.45 : s;
+            x.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+        }
+        if (g === 5) {
+          x.moveTo(-s, 0);
+          x.lineTo(s, 0);
+          x.moveTo(0, -s);
+          x.lineTo(0, s);
+          x.stroke();
+          x.restore();
+          return;
+        }
+        x.closePath();
+        x.fill();
+        x.restore();
+      }
+      const SPR = COLS.map((c, i) => {
+        const s = document.createElement("canvas");
+        s.width = s.height = 40;
+        const x = s.getContext("2d");
+        const g = x.createRadialGradient(14, 13, 2, 20, 20, 19);
+        g.addColorStop(0, "#fff");
+        g.addColorStop(0.2, c);
+        g.addColorStop(1, shade(c, -0.45));
+        x.shadowColor = "rgba(0,0,0,.35)";
+        x.shadowBlur = 3;
+        x.shadowOffsetY = 2;
+        x.fillStyle = g;
+        x.beginPath();
+        x.arc(20, 19, R, 0, 7);
+        x.fill();
+        x.shadowColor = "transparent";
+        x.fillStyle = "rgba(255,255,255,.55)";
+        x.beginPath();
+        x.ellipse(14, 12, 5, 3, -0.6, 0, 7);
+        x.fill();
+        glyph(i, x, 6);
+        return s;
+      });
+      function shade(h, k) {
+        const n = parseInt(h.slice(1), 16);
+        let r = n >> 16,
+          g = (n >> 8) & 255,
+          b = n & 255;
+        const f = (v) => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
+        return "rgb(" + f(r) + "," + f(g) + "," + f(b) + ")";
+      }
 
-/* ---------- фон-пруд ---------- */
-const BG=document.createElement('canvas');BG.width=800;BG.height=600;
-{const x=BG.getContext('2d');let s=3;const rn=()=>(s=(s*16807)%2147483647)/2147483647;
- const g=x.createRadialGradient(CX,CY,60,CX,CY,520);g.addColorStop(0,'#4fb3a8');g.addColorStop(.6,'#2f8d93');g.addColorStop(1,'#1e5f72');x.fillStyle=g;x.fillRect(0,0,W,H);
- for(let i=0;i<70;i++){const px=rn()*W,py=rn()*H,r=20+rn()*60,gg=x.createRadialGradient(px,py,0,px,py,r);gg.addColorStop(0,'rgba(255,255,255,.07)');gg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gg;x.fillRect(px-r,py-r,r*2,r*2)}
- // жёлоб
- x.lineJoin=x.lineCap='round';x.beginPath();X.forEach((px,i)=>i?x.lineTo(px,Y[i]):x.moveTo(px,Y[i]));
- x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=50;x.stroke();x.strokeStyle='#cdbd94';x.lineWidth=46;x.stroke();x.strokeStyle='#7e7152';x.lineWidth=38;x.stroke();x.strokeStyle='#6a5f45';x.lineWidth=30;x.stroke();
- for(let i=0;i<260;i++){const d=rn()*PL,[px,py]=posAt(d),a=rn()*6.28,o=22+rn()*3;x.fillStyle=['#e6d8b0','#bfae82','#a09068'][i%3];x.beginPath();x.ellipse(px+Math.cos(a)*o,py+Math.sin(a)*o,2.5+rn()*3,2+rn()*2,rn()*3,0,7);x.fill()}
- // кувшинки и тростник по краям
- const pad=(px,py,r,rot)=>{x.save();x.translate(px,py);x.rotate(rot);x.fillStyle='#3fa35b';x.beginPath();x.moveTo(0,0);x.arc(0,0,r,.35,Math.PI*2-.35);x.closePath();x.fill();x.strokeStyle='#2d7f45';x.lineWidth=1.5;x.stroke();x.restore()};
- [[60,70,34],[740,60,40],[55,540,38],[745,540,32],[130,300,22],[690,320,26],[400,575,26]].forEach(([a,b,r],i)=>{pad(a,b,r,i*1.3);if(i%2===0){x.fillStyle='#ffd1e3';x.beginPath();x.arc(a+4,b-3,6,0,7);x.fill();x.fillStyle='#ffe95c';x.beginPath();x.arc(a+4,b-3,2.4,0,7);x.fill()}});
- x.strokeStyle='#2f7a4a';x.lineWidth=3;for(let i=0;i<30;i++){const px=rn()<.5?rn()*60:W-rn()*60,py=rn()*H;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+(rn()-.5)*14,py-20,px+(rn()-.5)*20,py-40-rn()*20);x.stroke()}}
+      /* ---------- фон-пруд ---------- */
+      const BG = document.createElement("canvas");
+      BG.width = 800;
+      BG.height = 600;
+      {
+        const x = BG.getContext("2d");
+        let s = 3;
+        const rn = () => (s = (s * 16807) % 2147483647) / 2147483647;
+        const g = x.createRadialGradient(CX, CY, 60, CX, CY, 520);
+        g.addColorStop(0, "#4fb3a8");
+        g.addColorStop(0.6, "#2f8d93");
+        g.addColorStop(1, "#1e5f72");
+        x.fillStyle = g;
+        x.fillRect(0, 0, W, H);
+        for (let i = 0; i < 70; i++) {
+          const px = rn() * W,
+            py = rn() * H,
+            r = 20 + rn() * 60,
+            gg = x.createRadialGradient(px, py, 0, px, py, r);
+          gg.addColorStop(0, "rgba(255,255,255,.07)");
+          gg.addColorStop(1, "rgba(255,255,255,0)");
+          x.fillStyle = gg;
+          x.fillRect(px - r, py - r, r * 2, r * 2);
+        }
+        // жёлоб
+        x.lineJoin = x.lineCap = "round";
+        x.beginPath();
+        X.forEach((px, i) => (i ? x.lineTo(px, Y[i]) : x.moveTo(px, Y[i])));
+        x.strokeStyle = "rgba(0,0,0,.28)";
+        x.lineWidth = 50;
+        x.stroke();
+        x.strokeStyle = "#cdbd94";
+        x.lineWidth = 46;
+        x.stroke();
+        x.strokeStyle = "#7e7152";
+        x.lineWidth = 38;
+        x.stroke();
+        x.strokeStyle = "#6a5f45";
+        x.lineWidth = 30;
+        x.stroke();
+        for (let i = 0; i < 260; i++) {
+          const d = rn() * PL,
+            [px, py] = posAt(d),
+            a = rn() * 6.28,
+            o = 22 + rn() * 3;
+          x.fillStyle = ["#e6d8b0", "#bfae82", "#a09068"][i % 3];
+          x.beginPath();
+          x.ellipse(px + Math.cos(a) * o, py + Math.sin(a) * o, 2.5 + rn() * 3, 2 + rn() * 2, rn() * 3, 0, 7);
+          x.fill();
+        }
+        // кувшинки и тростник по краям
+        const pad = (px, py, r, rot) => {
+          x.save();
+          x.translate(px, py);
+          x.rotate(rot);
+          x.fillStyle = "#3fa35b";
+          x.beginPath();
+          x.moveTo(0, 0);
+          x.arc(0, 0, r, 0.35, Math.PI * 2 - 0.35);
+          x.closePath();
+          x.fill();
+          x.strokeStyle = "#2d7f45";
+          x.lineWidth = 1.5;
+          x.stroke();
+          x.restore();
+        };
+        [
+          [60, 70, 34],
+          [740, 60, 40],
+          [55, 540, 38],
+          [745, 540, 32],
+          [130, 300, 22],
+          [690, 320, 26],
+          [400, 575, 26],
+        ].forEach(([a, b, r], i) => {
+          pad(a, b, r, i * 1.3);
+          if (i % 2 === 0) {
+            x.fillStyle = "#ffd1e3";
+            x.beginPath();
+            x.arc(a + 4, b - 3, 6, 0, 7);
+            x.fill();
+            x.fillStyle = "#ffe95c";
+            x.beginPath();
+            x.arc(a + 4, b - 3, 2.4, 0, 7);
+            x.fill();
+          }
+        });
+        x.strokeStyle = "#2f7a4a";
+        x.lineWidth = 3;
+        for (let i = 0; i < 30; i++) {
+          const px = rn() < 0.5 ? rn() * 60 : W - rn() * 60,
+            py = rn() * H;
+          x.beginPath();
+          x.moveTo(px, py);
+          x.quadraticCurveTo(px + (rn() - 0.5) * 14, py - 20, px + (rn() - 0.5) * 20, py - 40 - rn() * 20);
+          x.stroke();
+        }
+      }
 
-/* ---------- состояние ---------- */
-let state='title',score=0,level=1,lives=3,best=0,balls=[],remaining=0,intro=0,combo=0,shot=null,cur=0,nxt=0,aim=-Math.PI/2,cool=0,mouth=0,shake=0,time=0;
-const parts=[],pops=[],ripples=[];
-try{best=+localStorage.getItem('kvaka-best')||0}catch(e){}
-const nCols=()=>Math.min(6,3+Math.ceil(level/1.5));
-function setHud(){$('sc').textContent=score;$('lv').textContent=level;$('li').textContent=lives;$('bs').textContent=best}
-function startLevel(){balls=[];remaining=36+level*10;intro=2.2;combo=0;shot=null;cool=0;cur=pick();nxt=pick()}
-function pick(){const c=balls.filter(b=>b.d>0).map(b=>b.c);if(c.length)return c[Math.floor(Math.random()*c.length)];return Math.floor(Math.random()*nCols())}
-function baseSpeed(){return 24+level*4}
+      /* ---------- состояние ---------- */
+      let state = "title",
+        score = 0,
+        level = 1,
+        lives = 3,
+        best = 0,
+        balls = [],
+        remaining = 0,
+        intro = 0,
+        combo = 0,
+        shot = null,
+        cur = 0,
+        nxt = 0,
+        aim = -Math.PI / 2,
+        cool = 0,
+        mouth = 0,
+        shake = 0,
+        time = 0;
+      const parts = [],
+        pops = [],
+        ripples = [];
+      try {
+        best = +localStorage.getItem("kvaka-best") || 0;
+      } catch (e) {}
+      const nCols = () => Math.min(6, 3 + Math.ceil(level / 1.5));
+      function setHud() {
+        $("sc").textContent = score;
+        $("lv").textContent = level;
+        $("li").textContent = lives;
+        $("bs").textContent = best;
+      }
+      function startLevel() {
+        balls = [];
+        remaining = 36 + level * 10;
+        intro = 2.2;
+        combo = 0;
+        shot = null;
+        cool = 0;
+        cur = pick();
+        nxt = pick();
+      }
+      function pick() {
+        const c = balls.filter((b) => b.d > 0).map((b) => b.c);
+        if (c.length) return c[Math.floor(Math.random() * c.length)];
+        return Math.floor(Math.random() * nCols());
+      }
+      function baseSpeed() {
+        return 24 + level * 4;
+      }
 
-/* ---------- звук ---------- */
-let AC;function tone(f,t,{type='sine',vol=.07,slide=0,delay=0}={}){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f,s);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),s+t);g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.0001,s+t);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+t)}catch(e){}}
-const sfx={shoot:()=>tone(520,.12,{slide:.5,type:'triangle'}),pop:n=>{for(let i=0;i<Math.min(n,6);i++)tone(520+i*110,.14,{delay:i*.05,type:'triangle',vol:.06})},thud:()=>tone(150,.1,{type:'triangle',vol:.1}),
-  lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,.25,{delay:i*.15,type:'sawtooth',vol:.05})),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,{delay:i*.12,type:'triangle'}))};
+      /* ---------- звук ---------- */
+      let AC;
+      function tone(f, t, { type = "sine", vol = 0.07, slide = 0, delay = 0 } = {}) {
+        if (!AC) return;
+        try {
+          const o = AC.createOscillator(),
+            g = AC.createGain(),
+            s = AC.currentTime + delay;
+          o.type = type;
+          o.frequency.setValueAtTime(f, s);
+          if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f * slide), s + t);
+          g.gain.setValueAtTime(vol, s);
+          g.gain.exponentialRampToValueAtTime(0.0001, s + t);
+          o.connect(g).connect(AC.destination);
+          o.start(s);
+          o.stop(s + t);
+        } catch (e) {}
+      }
+      const sfx = {
+        shoot: () => tone(520, 0.12, { slide: 0.5, type: "triangle" }),
+        pop: (n) => {
+          for (let i = 0; i < Math.min(n, 6); i++)
+            tone(520 + i * 110, 0.14, { delay: i * 0.05, type: "triangle", vol: 0.06 });
+        },
+        thud: () => tone(150, 0.1, { type: "triangle", vol: 0.1 }),
+        lose: () =>
+          [392, 330, 262, 196].forEach((f, i) =>
+            tone(f, 0.25, { delay: i * 0.15, type: "sawtooth", vol: 0.05 }),
+          ),
+        win: () =>
+          [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, { delay: i * 0.12, type: "triangle" })),
+      };
 
-/* ---------- логика цепочки ---------- */
-const contig=(i)=>balls[i-1].d-balls[i].d<=SP+4;
-function addScore(n,x,y){score+=n;if(score>best){best=score;try{localStorage.setItem('kvaka-best',best)}catch(e){}}setHud();if(x!==undefined)pops.push({x,y,t:0,text:'+'+n})}
-function burst(b){const[x,y]=posAt(b.d);for(let i=0;i<10;i++){const a=Math.random()*6.28,s=60+Math.random()*140;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,life:.5+Math.random()*.3,c:COLS[b.c],r:2+Math.random()*3})}ripples.push({x,y,t:0})}
-function matchAt(i,chain){
-  if(i<0||i>=balls.length)return false;const c=balls[i].c;let l=i,r=i;
-  while(l>0&&balls[l-1].c===c&&contig(l))l--;while(r<balls.length-1&&balls[r+1].c===c&&contig(r+1))r++;
-  const n=r-l+1;if(n<3)return false;
-  const mid=posAt(balls[i].d);chain?combo++:combo=0;
-  for(let k=l;k<=r;k++)burst(balls[k]);balls.splice(l,n);
-  const pts=n*10+(n-3)*20+(chain?combo*100:0);addScore(pts,mid[0],mid[1]);
-  if(chain)pops.push({x:mid[0],y:mid[1]-24,t:0,text:'Комбо x'+(combo+1)});
-  sfx.pop(n);return true}
-function insertShot(sh,hi){
-  const h=balls[hi];let best=h.d,bd=1e12;
-  for(let d=h.d-50;d<=h.d+50;d+=2){const[x,y]=posAt(d),dd=(x-sh.x)**2+(y-sh.y)**2;if(dd<bd){bd=dd;best=d}}
-  const k=best>h.d?hi:hi+1,old=balls[k];
-  const nb={c:sh.c,d:old?old.d+SP:balls[k-1].d-SP,ox:0,oy:0};const[px,py]=posAt(nb.d);nb.ox=sh.x-px;nb.oy=sh.y-py;
-  balls.splice(k,0,nb);for(let j=k-1;j>=0;j--)balls[j].d=Math.max(balls[j].d,balls[j+1].d+SP);
-  sfx.thud();combo=0;matchAt(k,false)}
-function step(dt){
-  time+=dt;cool=Math.max(0,cool-dt);mouth=Math.max(0,mouth-dt*4);shake=Math.max(0,shake-dt*3);
-  if(state!=='play')return;
-  // подача новых шариков
-  const last=balls[balls.length-1];
-  if(remaining>0&&(!last||last.d>0)){const prev=balls[balls.length-1];let c=Math.floor(Math.random()*nCols());
-    if(balls.length>=2&&balls[balls.length-1].c===balls[balls.length-2].c&&c===balls[balls.length-1].c)c=(c+1)%nCols();
-    balls.push({c,d:prev?prev.d-SP:-SP*.5,ox:0,oy:0});remaining--}
-  // сегменты
-  const segs=[];let s0=0;for(let i=1;i<=balls.length;i++){if(i===balls.length||balls[i-1].d-balls[i].d>SP+1){segs.push([s0,i-1]);s0=i}}
-  intro=Math.max(0,intro-dt);
-  const v=baseSpeed()+(intro>0?230:0);
-  if(segs.length===1){for(const b of balls)b.d+=v*dt}
-  else if(segs.length>1){const[a,z]=segs[segs.length-1];const prev=balls[a-1];let mv=330*dt;const room=prev.d-SP-balls[a].d;
-    if(mv>=room){mv=Math.max(0,room);for(let i=a;i<=z;i++)balls[i].d+=mv;matchAt(a-1,true)||matchAt(a,true)}else for(let i=a;i<=z;i++)balls[i].d+=mv}
-  for(const b of balls){const k=Math.exp(-dt*14);b.ox*=k;b.oy*=k}
-  // выстрел
-  if(shot){shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;
-    if(shot.x<-30||shot.x>W+30||shot.y<-30||shot.y>H+30)shot=null;
-    else{let hit=-1,bd=1e9;for(let i=0;i<balls.length;i++){const[x,y]=posAt(balls[i].d),d=Math.hypot(x-shot.x,y-shot.y);if(d<R*2-3&&d<bd){bd=d;hit=i}}
-      if(hit>=0){const sh=shot;shot=null;insertShot(sh,hit)}}}
-  // конец пути
-  if(balls.length&&balls[0].d>=PL-6){lives--;setHud();shake=1;sfx.lose();balls.forEach(burst);balls=[];shot=null;
-    if(lives<=0){endGame()}else{remaining=36+level*10;intro=2.2;combo=0;pops.push({x:CX,y:CY-90,t:0,text:'Потеряна жизнь'})}}
-  else if(!balls.length&&remaining===0&&state==='play'){state='won';sfx.win();show('Пруд очищен!','Очки: '+score+'. Следующий пруд быстрее и с новыми цветами.','Дальше',false)}
-}
-function endGame(){state='over';show('Воронка победила','Очки: '+score+(score>=best?'. Это новый рекорд!':'. Рекорд: '+best+'.'),'Заново',false)}
-function show(t,d,b,keys){$('ot').textContent=t;$('od').textContent=d;$('go').textContent=b;$('keys').classList.toggle('hidden',!keys);$('over').classList.remove('hidden')}
-$('go').onclick=()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();
-  if(state==='won'){level++}else if(state==='over'||state==='title'){if(state==='over'){score=0;level=1;lives=3}}
-  $('over').classList.add('hidden');state='play';setHud();startLevel()};
-function fire(){if(state!=='play'||shot||cool>0)return;const px=CX+Math.cos(aim)*52,py=CY+Math.sin(aim)*52;
-  shot={x:px,y:py,vx:Math.cos(aim)*1000,vy:Math.sin(aim)*1000,c:cur};cur=nxt;nxt=pick();cool=.16;mouth=1;sfx.shoot()}
-function swap(){if(state!=='play')return;const t=cur;cur=nxt;nxt=t;sfx.thud()}
+      /* ---------- логика цепочки ---------- */
+      const contig = (i) => balls[i - 1].d - balls[i].d <= SP + 4;
+      function addScore(n, x, y) {
+        score += n;
+        if (score > best) {
+          best = score;
+          try {
+            localStorage.setItem("kvaka-best", best);
+          } catch (e) {}
+        }
+        setHud();
+        if (x !== undefined) pops.push({ x, y, t: 0, text: "+" + n });
+      }
+      function burst(b) {
+        const [x, y] = posAt(b.d);
+        for (let i = 0; i < 10; i++) {
+          const a = Math.random() * 6.28,
+            s = 60 + Math.random() * 140;
+          parts.push({
+            x,
+            y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            t: 0,
+            life: 0.5 + Math.random() * 0.3,
+            c: COLS[b.c],
+            r: 2 + Math.random() * 3,
+          });
+        }
+        ripples.push({ x, y, t: 0 });
+      }
+      function matchAt(i, chain) {
+        if (i < 0 || i >= balls.length) return false;
+        const c = balls[i].c;
+        let l = i,
+          r = i;
+        while (l > 0 && balls[l - 1].c === c && contig(l)) l--;
+        while (r < balls.length - 1 && balls[r + 1].c === c && contig(r + 1)) r++;
+        const n = r - l + 1;
+        if (n < 3) return false;
+        const mid = posAt(balls[i].d);
+        chain ? combo++ : (combo = 0);
+        for (let k = l; k <= r; k++) burst(balls[k]);
+        balls.splice(l, n);
+        const pts = n * 10 + (n - 3) * 20 + (chain ? combo * 100 : 0);
+        addScore(pts, mid[0], mid[1]);
+        if (chain) pops.push({ x: mid[0], y: mid[1] - 24, t: 0, text: "Комбо x" + (combo + 1) });
+        sfx.pop(n);
+        return true;
+      }
+      function insertShot(sh, hi) {
+        const h = balls[hi];
+        let best = h.d,
+          bd = 1e12;
+        for (let d = h.d - 50; d <= h.d + 50; d += 2) {
+          const [x, y] = posAt(d),
+            dd = (x - sh.x) ** 2 + (y - sh.y) ** 2;
+          if (dd < bd) {
+            bd = dd;
+            best = d;
+          }
+        }
+        const k = best > h.d ? hi : hi + 1,
+          old = balls[k];
+        const nb = { c: sh.c, d: old ? old.d + SP : balls[k - 1].d - SP, ox: 0, oy: 0 };
+        const [px, py] = posAt(nb.d);
+        nb.ox = sh.x - px;
+        nb.oy = sh.y - py;
+        balls.splice(k, 0, nb);
+        for (let j = k - 1; j >= 0; j--) balls[j].d = Math.max(balls[j].d, balls[j + 1].d + SP);
+        sfx.thud();
+        combo = 0;
+        matchAt(k, false);
+      }
+      function step(dt) {
+        time += dt;
+        cool = Math.max(0, cool - dt);
+        mouth = Math.max(0, mouth - dt * 4);
+        shake = Math.max(0, shake - dt * 3);
+        if (state !== "play") return;
+        // подача новых шариков
+        const last = balls[balls.length - 1];
+        if (remaining > 0 && (!last || last.d > 0)) {
+          const prev = balls[balls.length - 1];
+          let c = Math.floor(Math.random() * nCols());
+          if (
+            balls.length >= 2 &&
+            balls[balls.length - 1].c === balls[balls.length - 2].c &&
+            c === balls[balls.length - 1].c
+          )
+            c = (c + 1) % nCols();
+          balls.push({ c, d: prev ? prev.d - SP : -SP * 0.5, ox: 0, oy: 0 });
+          remaining--;
+        }
+        // сегменты
+        const segs = [];
+        let s0 = 0;
+        for (let i = 1; i <= balls.length; i++) {
+          if (i === balls.length || balls[i - 1].d - balls[i].d > SP + 1) {
+            segs.push([s0, i - 1]);
+            s0 = i;
+          }
+        }
+        intro = Math.max(0, intro - dt);
+        const v = baseSpeed() + (intro > 0 ? 230 : 0);
+        if (segs.length === 1) {
+          for (const b of balls) b.d += v * dt;
+        } else if (segs.length > 1) {
+          const [a, z] = segs[segs.length - 1];
+          const prev = balls[a - 1];
+          let mv = 330 * dt;
+          const room = prev.d - SP - balls[a].d;
+          if (mv >= room) {
+            mv = Math.max(0, room);
+            for (let i = a; i <= z; i++) balls[i].d += mv;
+            matchAt(a - 1, true) || matchAt(a, true);
+          } else for (let i = a; i <= z; i++) balls[i].d += mv;
+        }
+        for (const b of balls) {
+          const k = Math.exp(-dt * 14);
+          b.ox *= k;
+          b.oy *= k;
+        }
+        // выстрел
+        if (shot) {
+          shot.x += shot.vx * dt;
+          shot.y += shot.vy * dt;
+          if (shot.x < -30 || shot.x > W + 30 || shot.y < -30 || shot.y > H + 30) shot = null;
+          else {
+            let hit = -1,
+              bd = 1e9;
+            for (let i = 0; i < balls.length; i++) {
+              const [x, y] = posAt(balls[i].d),
+                d = Math.hypot(x - shot.x, y - shot.y);
+              if (d < R * 2 - 3 && d < bd) {
+                bd = d;
+                hit = i;
+              }
+            }
+            if (hit >= 0) {
+              const sh = shot;
+              shot = null;
+              insertShot(sh, hit);
+            }
+          }
+        }
+        // конец пути
+        if (balls.length && balls[0].d >= PL - 6) {
+          lives--;
+          setHud();
+          shake = 1;
+          sfx.lose();
+          balls.forEach(burst);
+          balls = [];
+          shot = null;
+          if (lives <= 0) {
+            endGame();
+          } else {
+            remaining = 36 + level * 10;
+            intro = 2.2;
+            combo = 0;
+            pops.push({ x: CX, y: CY - 90, t: 0, text: "Потеряна жизнь" });
+          }
+        } else if (!balls.length && remaining === 0 && state === "play") {
+          state = "won";
+          sfx.win();
+          show(
+            "Пруд очищен!",
+            "Очки: " + score + ". Следующий пруд быстрее и с новыми цветами.",
+            "Дальше",
+            false,
+          );
+        }
+      }
+      function endGame() {
+        state = "over";
+        show(
+          "Воронка победила",
+          "Очки: " + score + (score >= best ? ". Это новый рекорд!" : ". Рекорд: " + best + "."),
+          "Заново",
+          false,
+        );
+      }
+      function show(t, d, b, keys) {
+        $("ot").textContent = t;
+        $("od").textContent = d;
+        $("go").textContent = b;
+        $("keys").classList.toggle("hidden", !keys);
+        $("over").classList.remove("hidden");
+      }
+      $("go").onclick = () => {
+        AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+        AC.resume && AC.resume();
+        if (state === "won") {
+          level++;
+        } else if (state === "over" || state === "title") {
+          if (state === "over") {
+            score = 0;
+            level = 1;
+            lives = 3;
+          }
+        }
+        $("over").classList.add("hidden");
+        state = "play";
+        setHud();
+        startLevel();
+      };
+      function fire() {
+        if (state !== "play" || shot || cool > 0) return;
+        const px = CX + Math.cos(aim) * 52,
+          py = CY + Math.sin(aim) * 52;
+        shot = { x: px, y: py, vx: Math.cos(aim) * 1000, vy: Math.sin(aim) * 1000, c: cur };
+        cur = nxt;
+        nxt = pick();
+        cool = 0.16;
+        mouth = 1;
+        sfx.shoot();
+      }
+      function swap() {
+        if (state !== "play") return;
+        const t = cur;
+        cur = nxt;
+        nxt = t;
+        sfx.thud();
+      }
 
-/* ---------- ввод ---------- */
-function setAim(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;aim=Math.atan2(y-CY,x-CX);return[x,y]}
-cv.addEventListener('pointermove',setAim);
-cv.addEventListener('pointerdown',e=>{const[x,y]=setAim(e);e.preventDefault();if(e.button===2||(Math.hypot(x-(CX+50),y-(CY+36))<26)){swap();return}fire()});
-cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();fire()}if(e.code==='KeyQ'||e.code==='ShiftLeft')swap()});
+      /* ---------- ввод ---------- */
+      function setAim(e) {
+        const r = cv.getBoundingClientRect(),
+          x = ((e.clientX - r.left) * W) / r.width,
+          y = ((e.clientY - r.top) * H) / r.height;
+        aim = Math.atan2(y - CY, x - CX);
+        return [x, y];
+      }
+      cv.addEventListener("pointermove", setAim);
+      cv.addEventListener("pointerdown", (e) => {
+        const [x, y] = setAim(e);
+        e.preventDefault();
+        if (e.button === 2 || Math.hypot(x - (CX + 50), y - (CY + 36)) < 26) {
+          swap();
+          return;
+        }
+        fire();
+      });
+      cv.addEventListener("contextmenu", (e) => e.preventDefault());
+      addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          fire();
+        }
+        if (e.code === "KeyQ" || e.code === "ShiftLeft") swap();
+      });
 
-/* ---------- рисование ---------- */
-function drawFrog(){
-  cx.save();cx.translate(CX,CY);
-  // кувшинка
-  cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(4,8,70,64,0,0,7);cx.fill();
-  cx.fillStyle='#46b062';cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,68,.5,Math.PI*2-.2);cx.closePath();cx.fill();cx.strokeStyle='#2f8a49';cx.lineWidth=2;cx.stroke();
-  cx.strokeStyle='rgba(255,255,255,.18)';cx.lineWidth=1.5;for(let i=0;i<8;i++){cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(.8+i*.75)*64,Math.sin(.8+i*.75)*64);cx.stroke()}
-  // запасной шарик на кувшинке
-  cx.save();cx.translate(50,36);cx.scale(.7,.7);cx.drawImage(SPR[nxt],-20,-20);cx.restore();
-  cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=1.5;cx.beginPath();cx.arc(50,36,14,0,7);cx.stroke();
-  // лягушка
-  cx.rotate(aim+Math.PI/2);
-  const sq=1+mouth*.06;
-  cx.fillStyle='#3c9a45';[[-1],[1]].forEach(([s])=>{cx.beginPath();cx.ellipse(s*27,22,12,20,s*.5,0,7);cx.fill();cx.beginPath();cx.ellipse(s*24,40,14,6,s*.3,0,7);cx.fill()});
-  cx.fillStyle='#58bf4e';cx.beginPath();cx.ellipse(0,4,30,36*sq,0,0,7);cx.fill();
-  cx.fillStyle='#e6f2a8';cx.beginPath();cx.ellipse(0,10,17,22,0,0,7);cx.fill();
-  cx.fillStyle='#3c9a45';[[-10,-4],[12,6],[-6,18]].forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,4,0,7);cx.fill()});
-  cx.fillStyle='#58bf4e';cx.beginPath();cx.ellipse(0,-26,25,20,0,0,7);cx.fill();
-  cx.fillStyle='#3c9a45';[[-1],[1]].forEach(([s])=>{cx.beginPath();cx.ellipse(s*25,-14,8,14,-s*.4,0,7);cx.fill()});
-  // рот
-  cx.fillStyle='#8f2f3a';cx.beginPath();cx.ellipse(0,-40,10+mouth*5,3+mouth*7,0,0,7);cx.fill();
-  // глаза
-  [[-1],[1]].forEach(([s])=>{cx.fillStyle='#58bf4e';cx.beginPath();cx.arc(s*15,-38,10,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(s*15,-40,7.5,0,7);cx.fill();cx.fillStyle='#14201a';cx.beginPath();cx.arc(s*15,-43,3.8,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(s*15-1,-44.5,1.3,0,7);cx.fill()});
-  // ноздри
-  cx.fillStyle='rgba(20,32,26,.5)';cx.fillRect(-5,-48,2,2);cx.fillRect(3,-48,2,2);
-  cx.restore();
-  // заряженный шарик во рту
-  if(state==='play'&&!shot){const px=CX+Math.cos(aim)*(56-mouth*6),py=CY+Math.sin(aim)*(56-mouth*6);cx.drawImage(SPR[cur],px-20,py-20)}
-  // прицел
-  if(state==='play'){cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=2;cx.setLineDash([2,10]);cx.lineCap='round';cx.beginPath();cx.moveTo(CX+Math.cos(aim)*80,CY+Math.sin(aim)*80);cx.lineTo(CX+Math.cos(aim)*340,CY+Math.sin(aim)*340);cx.stroke();cx.setLineDash([])}
-}
-function drawHole(){
-  const[x,y]=HOLE,danger=balls.length?Math.max(0,1-(PL-balls[0].d)/320):0;
-  cx.save();cx.translate(x,y);
-  const g=cx.createRadialGradient(0,0,2,0,0,36);g.addColorStop(0,'#04141a');g.addColorStop(.7,'#0c3a45');g.addColorStop(1,'rgba(12,58,69,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,36,0,7);cx.fill();
-  cx.lineWidth=3;for(let i=0;i<3;i++){cx.strokeStyle='rgba(180,240,250,'+(.45-i*.1)+')';cx.beginPath();cx.arc(0,0,30-i*8,time*(2+i)+i*2,time*(2+i)+i*2+3.6);cx.stroke()}
-  if(danger>0){cx.strokeStyle='rgba(255,90,60,'+(.35+.5*Math.sin(time*9)*danger)*danger+')';cx.lineWidth=5;cx.beginPath();cx.arc(0,0,36,0,7);cx.stroke()}
-  cx.restore()}
-function draw(){
-  cx.save();if(shake>0)cx.translate((Math.random()-.5)*10*shake,(Math.random()-.5)*10*shake);
-  cx.drawImage(BG,0,0,W,H);
-  // рябь
-  for(let i=ripples.length-1;i>=0;i--){const r=ripples[i];r.t+=1/60;if(r.t>1){ripples.splice(i,1);continue}cx.strokeStyle='rgba(255,255,255,'+(.5*(1-r.t))+')';cx.lineWidth=2;cx.beginPath();cx.arc(r.x,r.y,8+r.t*34,0,7);cx.stroke()}
-  drawHole();
-  for(let i=balls.length-1;i>=0;i--){const b=balls[i];if(b.d<-R)continue;const[x,y]=posAt(b.d);cx.drawImage(SPR[b.c],x+b.ox-20,y+b.oy-20)}
-  if(shot)cx.drawImage(SPR[shot.c],shot.x-20,shot.y-20);
-  drawFrog();
-  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=1/60;p.x+=p.vx/60;p.y+=p.vy/60;p.vy+=240/60;if(p.t>p.life){parts.splice(i,1);continue}cx.globalAlpha=1-p.t/p.life;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}cx.globalAlpha=1;
-  cx.font='800 20px Unbounded,sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#14201a';cx.fillStyle='#fff';
-  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=1/60;if(p.t>1){pops.splice(i,1);continue}cx.globalAlpha=1-p.t;cx.strokeText(p.text,p.x,p.y-p.t*40);cx.fillText(p.text,p.x,p.y-p.t*40)}cx.globalAlpha=1;
-  cx.restore()}
-let last=performance.now(),acc=0;
-function loop(now){requestAnimationFrame(loop);acc+=Math.min(.1,(now-last)/1000);last=now;while(acc>=1/120){step(1/120);acc-=1/120}draw()}
-setHud();balls=[];loop(performance.now());
-window.__z={get state(){return state},get balls(){return balls},get score(){return score},get lives(){return lives},get shot(){return shot},posAt,setAim:(x,y)=>{aim=Math.atan2(y-CY,x-CX)},fire,get cur(){return cur},get remaining(){return remaining}};
-</script>
-</body>
+      /* ---------- рисование ---------- */
+      function drawFrog() {
+        cx.save();
+        cx.translate(CX, CY);
+        // кувшинка
+        cx.fillStyle = "rgba(0,0,0,.25)";
+        cx.beginPath();
+        cx.ellipse(4, 8, 70, 64, 0, 0, 7);
+        cx.fill();
+        cx.fillStyle = "#46b062";
+        cx.beginPath();
+        cx.moveTo(0, 0);
+        cx.arc(0, 0, 68, 0.5, Math.PI * 2 - 0.2);
+        cx.closePath();
+        cx.fill();
+        cx.strokeStyle = "#2f8a49";
+        cx.lineWidth = 2;
+        cx.stroke();
+        cx.strokeStyle = "rgba(255,255,255,.18)";
+        cx.lineWidth = 1.5;
+        for (let i = 0; i < 8; i++) {
+          cx.beginPath();
+          cx.moveTo(0, 0);
+          cx.lineTo(Math.cos(0.8 + i * 0.75) * 64, Math.sin(0.8 + i * 0.75) * 64);
+          cx.stroke();
+        }
+        // запасной шарик на кувшинке
+        cx.save();
+        cx.translate(50, 36);
+        cx.scale(0.7, 0.7);
+        cx.drawImage(SPR[nxt], -20, -20);
+        cx.restore();
+        cx.strokeStyle = "rgba(255,255,255,.7)";
+        cx.lineWidth = 1.5;
+        cx.beginPath();
+        cx.arc(50, 36, 14, 0, 7);
+        cx.stroke();
+        // лягушка
+        cx.rotate(aim + Math.PI / 2);
+        const sq = 1 + mouth * 0.06;
+        cx.fillStyle = "#3c9a45";
+        [[-1], [1]].forEach(([s]) => {
+          cx.beginPath();
+          cx.ellipse(s * 27, 22, 12, 20, s * 0.5, 0, 7);
+          cx.fill();
+          cx.beginPath();
+          cx.ellipse(s * 24, 40, 14, 6, s * 0.3, 0, 7);
+          cx.fill();
+        });
+        cx.fillStyle = "#58bf4e";
+        cx.beginPath();
+        cx.ellipse(0, 4, 30, 36 * sq, 0, 0, 7);
+        cx.fill();
+        cx.fillStyle = "#e6f2a8";
+        cx.beginPath();
+        cx.ellipse(0, 10, 17, 22, 0, 0, 7);
+        cx.fill();
+        cx.fillStyle = "#3c9a45";
+        [
+          [-10, -4],
+          [12, 6],
+          [-6, 18],
+        ].forEach(([a, b]) => {
+          cx.beginPath();
+          cx.arc(a, b, 4, 0, 7);
+          cx.fill();
+        });
+        cx.fillStyle = "#58bf4e";
+        cx.beginPath();
+        cx.ellipse(0, -26, 25, 20, 0, 0, 7);
+        cx.fill();
+        cx.fillStyle = "#3c9a45";
+        [[-1], [1]].forEach(([s]) => {
+          cx.beginPath();
+          cx.ellipse(s * 25, -14, 8, 14, -s * 0.4, 0, 7);
+          cx.fill();
+        });
+        // рот
+        cx.fillStyle = "#8f2f3a";
+        cx.beginPath();
+        cx.ellipse(0, -40, 10 + mouth * 5, 3 + mouth * 7, 0, 0, 7);
+        cx.fill();
+        // глаза
+        [[-1], [1]].forEach(([s]) => {
+          cx.fillStyle = "#58bf4e";
+          cx.beginPath();
+          cx.arc(s * 15, -38, 10, 0, 7);
+          cx.fill();
+          cx.fillStyle = "#fff";
+          cx.beginPath();
+          cx.arc(s * 15, -40, 7.5, 0, 7);
+          cx.fill();
+          cx.fillStyle = "#14201a";
+          cx.beginPath();
+          cx.arc(s * 15, -43, 3.8, 0, 7);
+          cx.fill();
+          cx.fillStyle = "#fff";
+          cx.beginPath();
+          cx.arc(s * 15 - 1, -44.5, 1.3, 0, 7);
+          cx.fill();
+        });
+        // ноздри
+        cx.fillStyle = "rgba(20,32,26,.5)";
+        cx.fillRect(-5, -48, 2, 2);
+        cx.fillRect(3, -48, 2, 2);
+        cx.restore();
+        // заряженный шарик во рту
+        if (state === "play" && !shot) {
+          const px = CX + Math.cos(aim) * (56 - mouth * 6),
+            py = CY + Math.sin(aim) * (56 - mouth * 6);
+          cx.drawImage(SPR[cur], px - 20, py - 20);
+        }
+        // прицел
+        if (state === "play") {
+          cx.strokeStyle = "rgba(255,255,255,.35)";
+          cx.lineWidth = 2;
+          cx.setLineDash([2, 10]);
+          cx.lineCap = "round";
+          cx.beginPath();
+          cx.moveTo(CX + Math.cos(aim) * 80, CY + Math.sin(aim) * 80);
+          cx.lineTo(CX + Math.cos(aim) * 340, CY + Math.sin(aim) * 340);
+          cx.stroke();
+          cx.setLineDash([]);
+        }
+      }
+      function drawHole() {
+        const [x, y] = HOLE,
+          danger = balls.length ? Math.max(0, 1 - (PL - balls[0].d) / 320) : 0;
+        cx.save();
+        cx.translate(x, y);
+        const g = cx.createRadialGradient(0, 0, 2, 0, 0, 36);
+        g.addColorStop(0, "#04141a");
+        g.addColorStop(0.7, "#0c3a45");
+        g.addColorStop(1, "rgba(12,58,69,0)");
+        cx.fillStyle = g;
+        cx.beginPath();
+        cx.arc(0, 0, 36, 0, 7);
+        cx.fill();
+        cx.lineWidth = 3;
+        for (let i = 0; i < 3; i++) {
+          cx.strokeStyle = "rgba(180,240,250," + (0.45 - i * 0.1) + ")";
+          cx.beginPath();
+          cx.arc(0, 0, 30 - i * 8, time * (2 + i) + i * 2, time * (2 + i) + i * 2 + 3.6);
+          cx.stroke();
+        }
+        if (danger > 0) {
+          cx.strokeStyle = "rgba(255,90,60," + (0.35 + 0.5 * Math.sin(time * 9) * danger) * danger + ")";
+          cx.lineWidth = 5;
+          cx.beginPath();
+          cx.arc(0, 0, 36, 0, 7);
+          cx.stroke();
+        }
+        cx.restore();
+      }
+      function draw() {
+        cx.save();
+        if (shake > 0) cx.translate((Math.random() - 0.5) * 10 * shake, (Math.random() - 0.5) * 10 * shake);
+        cx.drawImage(BG, 0, 0, W, H);
+        // рябь
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.t += 1 / 60;
+          if (r.t > 1) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          cx.strokeStyle = "rgba(255,255,255," + 0.5 * (1 - r.t) + ")";
+          cx.lineWidth = 2;
+          cx.beginPath();
+          cx.arc(r.x, r.y, 8 + r.t * 34, 0, 7);
+          cx.stroke();
+        }
+        drawHole();
+        for (let i = balls.length - 1; i >= 0; i--) {
+          const b = balls[i];
+          if (b.d < -R) continue;
+          const [x, y] = posAt(b.d);
+          cx.drawImage(SPR[b.c], x + b.ox - 20, y + b.oy - 20);
+        }
+        if (shot) cx.drawImage(SPR[shot.c], shot.x - 20, shot.y - 20);
+        drawFrog();
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const p = parts[i];
+          p.t += 1 / 60;
+          p.x += p.vx / 60;
+          p.y += p.vy / 60;
+          p.vy += 240 / 60;
+          if (p.t > p.life) {
+            parts.splice(i, 1);
+            continue;
+          }
+          cx.globalAlpha = 1 - p.t / p.life;
+          cx.fillStyle = p.c;
+          cx.beginPath();
+          cx.arc(p.x, p.y, p.r, 0, 7);
+          cx.fill();
+        }
+        cx.globalAlpha = 1;
+        cx.font = "800 20px Unbounded,sans-serif";
+        cx.textAlign = "center";
+        cx.lineWidth = 4;
+        cx.strokeStyle = "#14201a";
+        cx.fillStyle = "#fff";
+        for (let i = pops.length - 1; i >= 0; i--) {
+          const p = pops[i];
+          p.t += 1 / 60;
+          if (p.t > 1) {
+            pops.splice(i, 1);
+            continue;
+          }
+          cx.globalAlpha = 1 - p.t;
+          cx.strokeText(p.text, p.x, p.y - p.t * 40);
+          cx.fillText(p.text, p.x, p.y - p.t * 40);
+        }
+        cx.globalAlpha = 1;
+        cx.restore();
+      }
+      let last = performance.now(),
+        acc = 0;
+      function loop(now) {
+        requestAnimationFrame(loop);
+        acc += Math.min(0.1, (now - last) / 1000);
+        last = now;
+        while (acc >= 1 / 120) {
+          step(1 / 120);
+          acc -= 1 / 120;
+        }
+        draw();
+      }
+      setHud();
+      balls = [];
+      loop(performance.now());
+      window.__z = {
+        get state() {
+          return state;
+        },
+        get balls() {
+          return balls;
+        },
+        get score() {
+          return score;
+        },
+        get lives() {
+          return lives;
+        },
+        get shot() {
+          return shot;
+        },
+        posAt,
+        setAim: (x, y) => {
+          aim = Math.atan2(y - CY, x - CX);
+        },
+        fire,
+        get cur() {
+          return cur;
+        },
+        get remaining() {
+          return remaining;
+        },
+      };
+    </script>
+  </body>
 </html>
